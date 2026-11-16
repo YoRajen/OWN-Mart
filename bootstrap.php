@@ -23,6 +23,9 @@ const STAFF_UNLOCK_SECONDS  = 600;      // staff menu on a kiosk locks again aft
 const GATE_MAX_FAILS        = 5;        // wrong staff passwords before a temporary lock
 const GATE_LOCK_SECONDS     = 60;
 
+$tbBase    = base_path();
+$tbEsc     = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+
 // ---------------------------------------------------------------------
 // Session
 // ---------------------------------------------------------------------
