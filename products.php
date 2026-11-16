@@ -27,7 +27,11 @@
  *   - Page layout: include includes/topbar.php after <body>
  */
 require_once __DIR__ . '/bootstrap.php';
-require_staff();
+if (!is_kiosk()){
+    require_role('admin');
+} else {
+    require_staff();
+}
 
 use App\Models\Categories;
 use App\Models\Products;

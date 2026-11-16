@@ -34,6 +34,7 @@ if ($tbIsAdmin) {
     $tbNav = [
         ['label' => 'Account Management', 'file' => 'accounts.php'],
         ['label' => 'Log Management',     'file' => 'logs.php'],
+        ['label' => 'Product Management', 'file' => 'products.php']
     ];
 } else {
     $tbNav = [
