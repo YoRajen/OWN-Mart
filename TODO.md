@@ -31,6 +31,11 @@ These are bugs in the existing backend that break login, "remember me" or the ca
 - [x] `activity_logs` table in the schema (append-only audit log)
 - [x] Log Management link in the admin top bar
 - [x] README rewritten
+- [x] Product photos groundwork: required `products.product_image` column, `App/Services/ProductImage.php`
+      (store, delete, url), shared placeholder image, `uploads/.htaccess`
+- [x] Order screen shows the photo on every product card (`assets/css/product_image.css`)
+- [x] `products.php` skeleton with the add form (photo required) and the product list
+- [x] `index.php`: category buttons now loop over the rows (`$catResult`), and script.js and CSS links use `$tbBase`
 - [x] Self-service mode: `home.php`, always-signed-in cashier session, password required to log out,
       staff password gate (`staff_gate.php`) for Dashboard and Product Management, idle reset (`assets/kiosk.js`),
       30 minute idle timeout for admins
@@ -44,7 +49,9 @@ These are bugs in the existing backend that break login, "remember me" or the ca
 - [ ] `script.js`: after a successful checkout go to `home.php?thanks=1` instead of `location.reload()`
 - [ ] `accounts.php` and `logs.php`: `require_role('admin');`
 - [ ] `dashboard.php` and `products.php`: `require_staff();`
-- [ ] Move `cashier_system.sql` into `database/`
+- [ ] Move `cashier_system.sql` into `database/` (then change the path in README again)
+- [ ] Add `uploads/*` and `!uploads/.htaccess` to `.gitignore`
+- [ ] Existing database: run the `product_image` `ALTER TABLE` statements from the README
 
 ## 4. Self-service (kiosk) mode
 
@@ -92,11 +99,24 @@ Done: see section 2. Still to do:
 
 ## 7. Product Management
 
+Every product has a required photo: `products.product_image` holds the file name, the file is in `uploads/products/`.
+
+- [x] Photo groundwork: column, `ProductImage` service (`store`, `delete`, `url`), placeholder, `uploads/.htaccess`
+- [x] Order screen shows the photo on each card
+- [x] `products.php` skeleton: add form (photo required, preview, client-side checks), product list with thumbnails, delete button
+- [ ] `actions/product_create.php`: validate, generate the id from the category code, `ProductImage::store()`,
+      insert in a transaction; delete the stored file if the insert fails
+- [ ] `actions/product_delete.php`: delete the row in a transaction, then `ProductImage::delete()` after the commit
+      (a failed file removal is logged, never undoes the delete)
+- [ ] Edit a product, including replacing its photo (save the new file first, remove the old one after the update succeeds)
+- [ ] Do not hard-delete a product that has sales history: archive it (`is_active`) and keep its photo
+- [ ] Orphan cleanup: admin button or script that lists and removes files in `uploads/products/` that no product uses
+- [ ] Flash messages and redirects after add and delete (`$_SESSION['pm_flash']`, already shown by `products.php`)
+- [ ] Apply the EXIF orientation before re-encoding (phone photos can come out sideways, because EXIF is stripped)
+- [ ] Photo extras: crop to 4:3, smaller thumbnails for the product list, WebP output
 - [ ] List products grouped by category
-- [ ] Add, edit and delete products
 - [ ] Restock (adjust stock) with validation
 - [ ] Categories: keep the defaults, add new ones, rename, block deleting non-empty categories
-- [ ] Create new IDs automatically from the category code (e.g. `DR004`)
 - [ ] Server-side validation (price >= 0, stock >= 0, unique product id)
 
 ## 8. Dashboard
@@ -122,6 +142,10 @@ Done: see section 2. Still to do:
 - [ ] Remove `db.php` once nothing requires it
 - [ ] Run Apache with `AcceptPathInfo Off` (optional; the app already rejects path info)
 - [ ] Use a dedicated MySQL user instead of `root` with an empty password
+- [ ] Uploads: confirm Apache honours `uploads/.htaccess` (`AllowOverride All`) by opening a test `.php` file placed there;
+      it must answer 403
+- [ ] Uploads: keep `upload_max_filesize` and `post_max_size` in `php.ini` at 2M or more
+- [ ] CSRF tokens and `require_staff()` on the upload and delete endpoints
 
 ## 11. Quality
 

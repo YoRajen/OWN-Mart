@@ -14,7 +14,7 @@ plain PHP (PDO), MySQL, HTML, CSS and a little JavaScript. No framework, no Comp
 - Role-based top bar (admin or cashier)
 - **Self-service mode** for cashier accounts: welcome screen, stays signed in, password needed to leave,
   idle reset, and a password-protected staff menu (see below)
-- Product list with live stock and prices in IDR (Rp), filterable by category
+- Product list with a photo on every card, live stock and prices in IDR (Rp), filterable by category
 - Cart and checkout: stock is deducted inside a database transaction with row locking,
   so two checkouts cannot sell the same stock twice
 
@@ -23,7 +23,8 @@ plain PHP (PDO), MySQL, HTML, CSS and a little JavaScript. No framework, no Comp
 - Account Management (admin): add, edit and deactivate users and roles
 - Log Management (admin): audit trail of logins, account changes, product changes and checkouts
 - Dashboard (cashier): sales metrics
-- Product Management (cashier): add and edit products and categories
+- Product Management (cashier): add, edit and delete products and categories.
+  Every product needs a photo, and deleting a product also removes its photo file
 
 ## Roles and navigation
 
@@ -76,7 +77,9 @@ Use a long, random password for the cashier account, because the password is als
 | `index.php` | logged in | done (order screen) |
 | `actions/do_checkout.php` | logged in (JSON API) | done |
 | `dashboard.php` | cashier, after staff unlock | placeholder |
-| `products.php` | cashier, after staff unlock | placeholder |
+| `products.php` | cashier, after staff unlock | skeleton (add form with required photo, product list; actions not implemented) |
+| `actions/product_create.php` | cashier (POST) | placeholder |
+| `actions/product_delete.php` | cashier (POST) | placeholder |
 | `accounts.php` | admin | placeholder |
 | `logs.php` | admin | placeholder |
 
@@ -98,7 +101,7 @@ Use a long, random password for the cashier account, because the password is als
    DB_PASSWORD=
    DB_CHARSET=utf8mb4
    ```
-3. Import `database/cashier_system.sql` in phpMyAdmin (Import tab).
+3. Import `cashier_system.sql` in phpMyAdmin (Import tab).
    It creates the database, tables and sample categories and products.
    **It drops and recreates the tables, so do not re-import over real data.**
 4. Create the first admin. Generate a password hash:
@@ -112,14 +115,19 @@ Use a long, random password for the cashier account, because the password is als
    ```
 5. Open `http://localhost/OWN-Cashier-Sytem/login.php`.
 
-If you already have a database from an earlier version, add the role column instead of re-importing:
+If you already have a database from an earlier version, add the new columns instead of re-importing:
 
 ```sql
 ALTER TABLE users
     ADD COLUMN role ENUM('admin','cashier') NOT NULL DEFAULT 'cashier' AFTER email;
+
+-- Product photos: existing products get the shared placeholder; new products must bring their own photo
+ALTER TABLE products
+    ADD COLUMN product_image VARCHAR(255) NOT NULL DEFAULT 'product-placeholder.svg' AFTER product_stock;
+ALTER TABLE products ALTER COLUMN product_image DROP DEFAULT;
 ```
 
-and create the log table (the same statement as in `database/cashier_system.sql`, without the `DROP`):
+and create the log table (the same statement as in `cashier_system.sql`, without the `DROP`):
 
 ```sql
 CREATE TABLE IF NOT EXISTS activity_logs (
@@ -152,36 +160,61 @@ CREATE TABLE IF NOT EXISTS activity_logs (
 
 ```
 OWN-Cashier-Sytem/
-├── index.php              Order screen (product grid, cart, checkout)
+├── index.php              Order screen (product grid with photos, cart, checkout)
 ├── home.php               Self-service welcome screen (cashier home)
 ├── login.php              Login form and handler
 ├── logout.php             Logout (POST + CSRF; cashier accounts need their password)
 ├── staff_gate.php         Password gate: unlock or lock the staff menu
 ├── dashboard.php          Placeholder: sales metrics (cashier)
-├── products.php           Placeholder: products and categories (cashier)
+├── products.php           Skeleton: add form with required photo, product list, delete button
 ├── accounts.php           Placeholder: user accounts (admin)
 ├── logs.php               Placeholder: audit log viewer (admin)
 ├── bootstrap.php          Session, autoload, DB, redirect(), require_login(), require_role()
 ├── autoload.php           PSR-4 style autoloader for the App\ namespace
-├── script.js              Cashier screen logic (cart, checkout, filters, clock)
-├── styles.css             Main stylesheet (retro POS theme)
+├── cashier_system.sql     Schema and sample data
 ├── actions/
-│   └── do_checkout.php    Checkout endpoint (JSON)
+│   ├── do_checkout.php        Checkout endpoint (JSON)
+│   ├── product_create.php     Placeholder: add a product with its photo
+│   └── product_delete.php     Placeholder: delete a product and its photo file
 ├── includes/
 │   └── topbar.php         Shared role-aware top bar
 ├── assets/
-│   ├── topbar.css         Top bar styles
-│   └── kiosk.js           Idle reset for the order screen
+│   ├── css/               styles.css, topbar.css, product_image.css
+│   ├── js/                script.js (cart, checkout, filters, clock), kiosk.js (idle reset)
+│   └── image/             product-placeholder.svg and other tracked images
+├── uploads/
+│   ├── .htaccess          Blocks script execution in the upload folder
+│   └── products/          Product photos (created automatically, keep out of git)
 ├── storage/
 │   └── sessions/          Session files (created automatically, keep out of git)
-├── database/
-│   └── cashier_system.sql Schema and sample data
 ├── App/
 │   ├── Models/            BaseModel, Users, Products, Categories, TokenCredential
-│   └── Services/          DatabaseConnection, LoadEnv, Authentication
-├── .env.example           Template for database settings
-└── db.php                 Legacy mysqli connection (to be removed, see TODO.md)
+│   └── Services/          DatabaseConnection, LoadEnv, Authentication, ProductImage
+└── .env.example           Template for database settings
 ```
+
+## Product photos
+
+Every product has exactly one photo, and it is required.
+
+- **Where:** files are stored in `uploads/products/`. The database keeps only the file name in
+  `products.product_image`. `ProductImage::url()` turns it into a URL, and shows
+  `assets/image/product-placeholder.svg` when the name is empty or the file is missing.
+- **Adding a product:** JPG, PNG or WebP, at most 2 MB. `ProductImage::store()` checks the real file type and size,
+  re-encodes the image with GD (this removes metadata and anything that is not pixels), scales it down to 1200 px
+  and saves it under a generated name such as `dr004_9f2c41ab07d3.jpg`. The uploaded file name is never used.
+  If the database insert fails afterwards, the new file is removed again.
+- **Deleting a product:** the row is deleted first, and then `ProductImage::delete()` removes the photo file.
+  It only removes files with generated names directly inside `uploads/products/`, so the shared placeholder and
+  anything outside that folder are safe.
+- **Safety:** `uploads/.htaccess` stops Apache from running scripts in the upload folder.
+  Add these two lines to `.gitignore` so photos are not committed but the `.htaccess` is:
+  ```
+  uploads/*
+  !uploads/.htaccess
+  ```
+- **Status:** the order screen already shows photos. The add and delete actions are placeholders for now
+  (see [TODO.md](TODO.md), section 7).
 
 ## Database tables
 
@@ -189,7 +222,7 @@ OWN-Cashier-Sytem/
 |-------|---------|
 | `users` | Accounts: username, password hash, email, role, created_at, updated_at |
 | `categories` | Product categories (code and name) |
-| `products` | Products with price, stock and category |
+| `products` | Products with price, stock, category and a required photo (`product_image`, the file name) |
 | `token_credentials` | "Keep me signed in" tokens |
 | `activity_logs` | Append-only audit log (see below) |
 
@@ -231,6 +264,7 @@ Nothing writes to this table yet; the logger service is listed in [TODO.md](TODO
 - Kiosk exit and staff menu are protected by the account's password, with a 60 second lock after 5 failures
   (per session only; see TODO.md). This stops customers, it is not a replacement for locking down the OS and browser.
 - `storage/` is protected by an automatically created `.htaccess` (`Require all denied`). Add `storage/` to `.gitignore`.
+- Product photos are validated by content, re-encoded and renamed, and `uploads/` cannot execute scripts (see Product photos).
 - Repeated failed logins lock the login form for 60 seconds (per session only; see TODO.md).
 - Audit logging is planned (`activity_logs`): passwords, tokens and other secrets must never be written to it.
 - Never commit `.env`. Keep it listed in `.gitignore`.

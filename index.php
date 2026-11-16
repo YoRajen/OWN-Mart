@@ -5,6 +5,7 @@
     use App\Models\Categories;
     use App\Models\Products;
     use App\Services\DatabaseConnection;
+    use App\Services\ProductImage;
 
 
     // Fetch all categories for the filter dropdown
@@ -42,6 +43,7 @@
         href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="<?= $tbEsc($tbBase) ?>/assets/css/styles.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/topbar.css') ?>">
+    <link rel="stylesheet" href="<?= $tbEsc($tbBase) ?>/assets/css/product_image.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/product_image.css') ?>">
 </head>
 
 <body>
@@ -54,7 +56,7 @@
                     <div class="category_filter_buttons" id="category_filter_buttons">
                         <button type="button" class="category_btn active" data-category="all"
                             onclick="filterByCategory('all', this)">All</button>
-                        <?php foreach ($categories as $cat): ?>
+                        <?php foreach ($catResult as $cat): ?>
                             <button type="button" class="category_btn"
                                 data-category="<?= htmlspecialchars($cat['category_id']); ?>"
                                 onclick="filterByCategory('<?= htmlspecialchars($cat['category_id']); ?>', this)">
@@ -74,14 +76,20 @@
                             data-stock="<?= htmlspecialchars($row['product_stock']); ?>"
                             data-category-id="<?= htmlspecialchars($row['category_id']); ?>"
                             data-category-name="<?= htmlspecialchars($row['category_name']); ?>">
-                            <div class="product_info">
-                                <span class="product_category_tag"><?= htmlspecialchars($row['category_name']); ?></span>
-                                <span class="product_name"><?= htmlspecialchars($row['product_name']); ?></span>
-                                <span class="product_price">Rp<?= number_format($row['product_price'], 0, ',', '.'); ?></span>
-                            </div>
-                            <div class="product_stock">
-                                <span class="stock_title">STOCK</span>
-                                <span class="stock_count"><?= htmlspecialchars($row['product_stock']); ?></span>
+                            <img class="product_photo"
+                                src="<?= htmlspecialchars(ProductImage::url($row['product_image'] ?? ProductImage::url(''))); ?>"
+                                alt="<?= htmlspecialchars($row['product_name']); ?>"
+                                width="400" height="300" loading="lazy" decoding="async" draggable="false">
+                            <div class="product_body">
+                                <div class="product_info">
+                                    <span class="product_category_tag"><?= htmlspecialchars($row['category_name']); ?></span>
+                                    <span class="product_name"><?= htmlspecialchars($row['product_name']); ?></span>
+                                    <span class="product_price">Rp<?= number_format($row['product_price'], 0, ',', '.'); ?></span>
+                                </div>
+                                <div class="product_stock">
+                                    <span class="stock_title">STOCK</span>
+                                    <span class="stock_count"><?= htmlspecialchars($row['product_stock']); ?></span>
+                                </div>
                             </div>
                         </div>
                     <?php endforeach; ?>
