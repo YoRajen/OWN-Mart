@@ -61,5 +61,35 @@ $thanks = isset($_GET['thanks']);
         </section>
     </main>
 </body>
+<script>
+    (()=>{
+        // 1. Enable Fullscreen.
+        const fullscreen = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+        if (!fullscreen) {
+            const docEl = document.documentElement;
+            if (docEl.requestFullscreen) {
+                docEl.requestFullscreen();
+            } else if (docEl.webkitRequestFullscreen) {
+                docEl.webkitRequestFullscreen();
+            } else if (docEl.mozRequestFullScreen) {
+                docEl.mozRequestFullScreen();
+            } else if (docEl.msRequestFullscreen) {
+                docEl.msRequestFullscreen();
+            }
+        }
+        // 2. Disable right-click context menu
+        document.addEventListener('contextmenu', event => event.preventDefault());
 
+        // 3. Block F12, Ctrl+Shift+I (DevTools), Ctrl+U (View Source), and Ctrl+P (Print)
+        document.addEventListener('keydown', event => {
+            if (
+                event.key === 'F12' ||
+                (event.ctrlKey && event.shiftKey && ['I', 'J', 'C'].includes(event.key.toUpperCase())) ||
+                (event.ctrlKey && ['U', 'P', 'S'].includes(event.key.toUpperCase()))
+            ) {
+                event.preventDefault();
+            }
+        });
+    })();
+</script>
 </html>
