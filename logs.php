@@ -23,7 +23,7 @@
  */
 
 require_once __DIR__ . '/bootstrap.php';
-require_staff();
+require_role('admin');
 ?>
 
 <!DOCTYPE html>
