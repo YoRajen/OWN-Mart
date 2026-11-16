@@ -21,7 +21,7 @@ $thanks = isset($_GET['thanks']);
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=<?= time(); ?>">
+    <link rel="stylesheet" href="assets/css/styles.css?v=<?= time(); ?>">
     <style>
         body { overflow: auto; }
         .home_main { min-height: calc(100vh - 90px); display: grid; place-items: center; padding: 24px; }
