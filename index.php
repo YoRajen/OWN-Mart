@@ -42,7 +42,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="<?= $tbEsc($tbBase) ?>/assets/css/styles.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/topbar.css') ?>">
+    <link rel="stylesheet" href="<?= $tbEsc($tbBase) ?>/assets/css/styles.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/styles.css') ?>">
     <link rel="stylesheet" href="<?= $tbEsc($tbBase) ?>/assets/css/product_image.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/product_image.css') ?>">
 </head>
 
@@ -120,7 +120,7 @@
             </div>
         </div>
     </div>
-    <script src="/assets/js/script.js"></script>
+    <script src="<?= $tbEsc($tbBase) ?>/assets/js/script.js?v=<?= (int) @filemtime(__DIR__ . '/assets/js/script.js') ?>"></script>
 </body>
 <script>
     (()=>{
