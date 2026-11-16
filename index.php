@@ -1,6 +1,6 @@
 <?php
     require_once __DIR__ . '/bootstrap.php';
-    require_role('cashier');
+    require_login();
 
     use App\Models\Categories;
     use App\Models\Products;

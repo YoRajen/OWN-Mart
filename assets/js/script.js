@@ -161,7 +161,7 @@ async function processPayment() {
             }
 
             // Reload the page to refresh product list and stock counts from the database
-            location.reload();
+            window.location.href = 'home.php?thanks=1';
         } else {
             // Display error returned by the server (e.g., insufficient stock)
             alert('Checkout failed: ' + result.message);
