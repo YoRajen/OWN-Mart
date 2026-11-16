@@ -103,3 +103,82 @@
         width: 100%;
     }
 }
+
+/* ==========================================================
+   Self-service additions: staff timer, staff password dialog
+   ========================================================== */
+
+.nav_danger:hover {
+    background-color: #ffd0c4;
+}
+
+.topbar_timer {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--color-black);
+    background-color: var(--color-orange);
+    border: 2px solid var(--color-black);
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+
+.staff_dialog {
+    width: min(92vw, 380px);
+    padding: 0;
+    background-color: var(--color-white);
+    border: var(--retro-border-thick);
+    box-shadow: var(--retro-shadow-lg);
+}
+
+.staff_dialog::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.staff_dialog form {
+    display: grid;
+    gap: 12px;
+    padding: 20px;
+}
+
+.staff_dialog h2 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 22px;
+}
+
+.staff_dialog p {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+}
+
+.staff_input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    border: var(--retro-border);
+    background-color: var(--color-chassis);
+}
+
+.staff_input:focus {
+    outline: 3px solid var(--color-orange);
+    background-color: var(--color-white);
+}
+
+.staff_error {
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    background-color: #ffe3d6;
+    border: var(--retro-border);
+}
+
+.staff_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}

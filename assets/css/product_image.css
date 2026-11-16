@@ -1,0 +1,163 @@
+/* ==========================================================
+   Product photos: order screen cards and Product Management
+   Loaded after styles.css, so it overrides the old card layout.
+   ========================================================== */
+
+/* --- Order screen: photo on top, name / price / stock below --- */
+.product_card {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 0;
+}
+
+.product_photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background-color: var(--color-chassis);
+    border-bottom: var(--retro-border);
+    pointer-events: none; /* taps go to the card, no long-press image menu on a kiosk */
+    -webkit-user-drag: none;
+}
+
+.product_body {
+    display: flex;
+    flex: 1;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    padding: 14px 16px;
+}
+
+/* --- Product Management skeleton --- */
+.pm_main {
+    display: grid;
+    gap: 20px;
+    padding: 20px;
+}
+
+.pm_note {
+    margin: 0;
+    padding: 10px 14px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    background-color: #fff3c4;
+    border: var(--retro-border);
+}
+
+.pm_panel {
+    background-color: var(--color-white);
+    border: var(--retro-border-thick);
+    box-shadow: var(--retro-shadow);
+    padding: 18px 20px;
+}
+
+.pm_panel h2 {
+    margin: 0 0 14px;
+    font-family: var(--font-heading);
+    font-size: 20px;
+}
+
+.pm_form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    align-items: end;
+}
+
+.pm_field label {
+    display: block;
+    margin-bottom: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.pm_field input,
+.pm_field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 10px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    border: var(--retro-border);
+    background-color: var(--color-chassis);
+}
+
+.pm_photo_field {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+}
+
+.pm_photo_preview {
+    width: 120px;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: var(--retro-border);
+    background-color: var(--color-chassis);
+}
+
+.pm_hint {
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+.pm_error {
+    margin: 6px 0 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: #b3261e;
+}
+
+.pm_btn {
+    padding: 10px 18px;
+    font-family: var(--font-heading);
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--color-black);
+    background-color: var(--color-orange);
+    border: var(--retro-border);
+    box-shadow: var(--retro-shadow-sm);
+    cursor: pointer;
+}
+
+.pm_btn_danger {
+    background-color: #ffd0c4;
+}
+
+.pm_table_wrap {
+    overflow-x: auto;
+}
+
+.pm_table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 13px;
+}
+
+.pm_table th,
+.pm_table td {
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.pm_thumb {
+    width: 64px;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+    border: var(--retro-border);
+}

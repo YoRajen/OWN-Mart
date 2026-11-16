@@ -15,6 +15,8 @@
 
 require_once __DIR__ . '/bootstrap.php';
 require_role("admin");
+
+
 ?>
 
 <!DOCTYPE html>
@@ -30,7 +32,7 @@ require_role("admin");
     <link
         href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="<?= $tbEsc($tbBase) ?>/assets/css/styles.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/topbar.css') ?>">
+    <link rel="stylesheet" href="<?= isset($tbEsc) && isset($tbBase) ? $tbEsc($tbBase) : '.' ?>/assets/css/styles.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/topbar.css') ?>">
 </head>
 
 <body>

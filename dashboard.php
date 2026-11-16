@@ -13,12 +13,14 @@
  * Needs: sales history tables (see TODO.md), because checkout currently only deducts stock.
  *
  * Planned:
- *   - Guard: require_login();   (and keep admins out: they only get Account Management)
+ *   - Guard: require_staff();   (a cashier account must unlock the staff menu with its password first;
+ *                              admins are sent to their own pages)
  *   - Page layout: include includes/topbar.php after <body>
  */
 
+
 require_once __DIR__ . '/bootstrap.php';
-require_role("cashier");
+require_staff();
 ?>
 
 <!DOCTYPE html>

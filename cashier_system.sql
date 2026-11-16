@@ -42,6 +42,7 @@ CREATE TABLE products (
     product_id    VARCHAR(20)    NOT NULL,
     product_name  VARCHAR(150)   NOT NULL,
     product_price DECIMAL(12,2)  NOT NULL DEFAULT 0.00,
+    product_image VARCHAR(255) NOT NULL DEFAULT 'product-placeholder.svg',
     product_stock INT UNSIGNED   NOT NULL DEFAULT 0,
     category_id   INT UNSIGNED   NULL,
     PRIMARY KEY (product_id),

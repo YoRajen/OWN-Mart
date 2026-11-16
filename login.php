@@ -4,13 +4,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-// Already logged in (session or remember-me cookie)? Go straight to the cashier.
+// Already logged in (session or remember-me cookie)? Go to the role's home page.
 if (is_logged_in()) {
-    if (current_user()['role'] === 'admin') {
-        redirect('accounts.php');
-    } else {
-        redirect('index.php');
-    }
+    redirect(home_page());
 }
 
 const MAX_FAILS = 5;     // failed attempts before a temporary lock
@@ -35,8 +31,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (auth()->authenticate($username, $password, $remember)) {
                 session_regenerate_id(true); // prevent session fixation
                 unset($_SESSION['fails'], $_SESSION['lock_until']);
-                redirect('login.php');
-                exit;
+                if (is_kiosk()) {
+                    persist_session_cookie(); // cashier stays signed in until staff log out
+                }
+                redirect(home_page());
             }
 
             // Generic message: don't reveal whether the username exists
@@ -64,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= $tbEsc($tbBase) ?>/assets/css/styles.css?v=<?= (int) @filemtime(__DIR__ . '/../assets/css/styles.css') ?>">
+    <link rel="stylesheet" href="assets/css/styles.css?v=<?= time(); ?>">
     <style>
         body { overflow: auto; background: var(--color-chassis); }
         .login_page { min-height: 100vh; display: grid; place-items: center; padding: 24px; }

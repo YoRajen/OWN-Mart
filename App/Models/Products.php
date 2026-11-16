@@ -39,7 +39,7 @@ class Products extends BaseModel
         }
 
         $this->dbConnection->query(
-            'SELECT p.product_id, p.product_name, p.product_price, p.product_stock, p.category_id, c.category_name
+            'SELECT p.product_id, p.product_name, p.product_price, p.product_stock, p.product_image, p.category_id, c.category_name
              FROM products p
              LEFT JOIN categories c ON p.category_id = c.category_id
              ORDER BY p.category_id ASC, p.product_id ASC'
