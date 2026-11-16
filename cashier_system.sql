@@ -144,5 +144,5 @@ INSERT INTO users (username, password, email, role) VALUES
 
 -- Dummy cashier user (password is "C@sh13r_d3f" hashed with password_hash())
 INSERT INTO users (username, password, email, role) VALUES
-    ('cashier', '$2y$10$cHiDDmF5SFLugraRfNtmRuYSIxsAhWg5Bto9AjdIJ8./5GukFK7Sq', 'cashier@example.com', 'cashier');
+    ('clau', '$2y$10$cHiDDmF5SFLugraRfNtmRuYSIxsAhWg5Bto9AjdIJ8./5GukFK7Sq', 'cashier@example.com', 'cashier');
 

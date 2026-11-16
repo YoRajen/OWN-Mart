@@ -12,6 +12,8 @@ plain PHP (PDO), MySQL, HTML, CSS and a little JavaScript. No framework, no Comp
 - Login with username and password, optional "keep me signed in" (7 days), and logout
 - Accounts are created by an administrator only (there is no register page)
 - Role-based top bar (admin or cashier)
+- **Self-service mode** for cashier accounts: welcome screen, stays signed in, password needed to leave,
+  idle reset, and a password-protected staff menu (see below)
 - Product list with live stock and prices in IDR (Rp), filterable by category
 - Cart and checkout: stock is deducted inside a database transaction with row locking,
   so two checkouts cannot sell the same stock twice
@@ -28,7 +30,7 @@ plain PHP (PDO), MySQL, HTML, CSS and a little JavaScript. No framework, no Comp
 | Role | Top bar | Home page |
 |------|---------|-----------|
 | `admin` | Account Management, Log Management | `accounts.php` |
-| `cashier` (any other role) | Dashboard, Product Management | `index.php` (cashier screen) |
+| `cashier` (self-service kiosk) | Home, Order. After the staff password: Dashboard, Product Management | `home.php` |
 
 The top bar lives in `includes/topbar.php`. Clicking the "OWN Cashier" brand returns to the role's home page.
 The role is stored in `users.role` and copied into the session at login.
@@ -36,16 +38,45 @@ The role is stored in `users.role` and copied into the session at login.
 > Navigation only hides links. Access control must be enforced on the server of every page and endpoint
 > with `require_login()` or `require_role('admin')` from `bootstrap.php`.
 
+## Self-service (kiosk) mode
+
+A `cashier` account is meant to run on the customer-facing terminal. Customers serve themselves; staff only
+come to restock, check numbers or close the terminal.
+
+- **Always signed in.** After login the cashier lands on `home.php` and stays signed in until someone logs out
+  (the session cookie is renewed on every request and expires after a year of inactivity). Sessions are stored
+  in `storage/sessions/`, so other PHP apps on the same XAMPP cannot purge them. Admins, in contrast,
+  are signed out after 30 minutes without activity.
+- **Password to leave.** The top bar of a cashier account has a **Staff** button instead of a log out button.
+  It asks for the account's password, then either opens the staff menu or logs out.
+  After 5 wrong passwords the dialog is locked for 60 seconds.
+- **Staff menu.** Dashboard and Product Management are hidden from customers. The correct password unlocks them
+  for 10 minutes (a countdown is shown, and **Lock** closes them early).
+- **Idle reset.** On the order screen, 90 seconds without touch shows "Still there?". If nobody answers within 15 seconds
+  the terminal returns to the home screen and the unfinished cart is discarded.
+- **After checkout** the terminal returns to the home screen with a thank-you message
+  (needs the small `script.js` change from the TODO).
+
+Run the terminal in a full-screen browser, for example:
+
+```
+"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk http://localhost/OWN-Cashier-Sytem/login.php
+```
+
+Use a long, random password for the cashier account, because the password is also the key to staff access.
+
 ## Pages
 
 | URL | Who | Status |
 |-----|-----|--------|
 | `login.php` | everyone | done |
-| `logout.php` | logged in (POST) | done |
-| `index.php` | logged in | done (cashier screen) |
+| `logout.php` | logged in (POST); cashier accounts must send their password | done |
+| `staff_gate.php` | cashier (POST): unlock or lock the staff menu | done |
+| `home.php` | cashier | done (self-service welcome screen) |
+| `index.php` | logged in | done (order screen) |
 | `actions/do_checkout.php` | logged in (JSON API) | done |
-| `dashboard.php` | cashier | placeholder |
-| `products.php` | cashier | placeholder |
+| `dashboard.php` | cashier, after staff unlock | placeholder |
+| `products.php` | cashier, after staff unlock | placeholder |
 | `accounts.php` | admin | placeholder |
 | `logs.php` | admin | placeholder |
 
@@ -121,9 +152,11 @@ CREATE TABLE IF NOT EXISTS activity_logs (
 
 ```
 OWN-Cashier-Sytem/
-├── index.php              Cashier screen (product grid, cart, checkout)
+├── index.php              Order screen (product grid, cart, checkout)
+├── home.php               Self-service welcome screen (cashier home)
 ├── login.php              Login form and handler
-├── logout.php             Logout (POST + CSRF)
+├── logout.php             Logout (POST + CSRF; cashier accounts need their password)
+├── staff_gate.php         Password gate: unlock or lock the staff menu
 ├── dashboard.php          Placeholder: sales metrics (cashier)
 ├── products.php           Placeholder: products and categories (cashier)
 ├── accounts.php           Placeholder: user accounts (admin)
@@ -137,7 +170,10 @@ OWN-Cashier-Sytem/
 ├── includes/
 │   └── topbar.php         Shared role-aware top bar
 ├── assets/
-│   └── topbar.css         Top bar styles
+│   ├── topbar.css         Top bar styles
+│   └── kiosk.js           Idle reset for the order screen
+├── storage/
+│   └── sessions/          Session files (created automatically, keep out of git)
 ├── database/
 │   └── cashier_system.sql Schema and sample data
 ├── App/
@@ -191,7 +227,10 @@ Nothing writes to this table yet; the logger service is listed in [TODO.md](TODO
 ## Security notes
 
 - Passwords are only ever stored with `password_hash()`.
-- Login and logout forms use CSRF tokens; the session id is regenerated after login.
+- Login, logout and staff-gate forms use CSRF tokens; the session id is regenerated after login.
+- Kiosk exit and staff menu are protected by the account's password, with a 60 second lock after 5 failures
+  (per session only; see TODO.md). This stops customers, it is not a replacement for locking down the OS and browser.
+- `storage/` is protected by an automatically created `.htaccess` (`Require all denied`). Add `storage/` to `.gitignore`.
 - Repeated failed logins lock the login form for 60 seconds (per session only; see TODO.md).
 - Audit logging is planned (`activity_logs`): passwords, tokens and other secrets must never be written to it.
 - Never commit `.env`. Keep it listed in `.gitignore`.

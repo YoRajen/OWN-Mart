@@ -10,6 +10,15 @@ require_once __DIR__ . '/bootstrap.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrf_valid($_POST['csrf'] ?? null)) {
     $user = current_user();
 
+    // Cashier (self-service) accounts need their password to log out
+    if ($user !== null && is_kiosk()) {
+        $error = gate_check((string) ($_POST['password'] ?? ''));
+        if ($error !== null) {
+            $_SESSION['gate_flash'] = $error;
+            redirect(safe_return((string) ($_POST['return'] ?? '')));
+        }
+    }
+
     // Remove the remember-me token (and cookies) if one is in use
     if ($user !== null && isset($_COOKIE['token'])) {
         (new TokenCredential(DatabaseConnection::getConnectionInstance()))->deleteToken((int) $user['id']);
