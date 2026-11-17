@@ -48,6 +48,7 @@ $thanks = isset($_GET['thanks']);
 
             <?php if ($thanks): ?>
                 <p class="home_thanks" role="status">Thank you! Your order is complete.</p>
+                <script>try { localStorage.removeItem('pos_cart'); } catch(e) {}</script>
             <?php endif; ?>
 
             <div class="home_steps">
