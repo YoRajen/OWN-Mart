@@ -6,6 +6,31 @@ function formatRupiah(number) {
     return 'Rp' + new Intl.NumberFormat('id-ID').format(number);
 }
 
+// Saves cart to localStorage for cross-page persistence
+function saveCartToStorage() {
+    try {
+        localStorage.setItem('pos_cart', JSON.stringify(cart));
+    } catch (e) {
+        console.error('Failed to save cart to localStorage', e);
+    }
+}
+
+// Loads cart from localStorage
+function loadCartFromStorage() {
+    try {
+        const raw = localStorage.getItem('pos_cart');
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            for (const key in cart) {
+                delete cart[key];
+            }
+            Object.assign(cart, parsed);
+        }
+    } catch (e) {
+        console.error('Failed to load cart from localStorage', e);
+    }
+}
+
 // Renders or updates the checkout cart display
 function renderCart() {
     const cartContainer = document.getElementById('cart_container');
@@ -18,6 +43,7 @@ function renderCart() {
         cartContainer.innerHTML = '<span class="empty_cart_msg">-- CART IS EMPTY --</span>';
         if (totalElem) totalElem.textContent = 'Rp0';
         if (clearBtn) clearBtn.disabled = true;
+        saveCartToStorage();
         return;
     }
 
@@ -59,6 +85,7 @@ function renderCart() {
     if (totalElem) {
         totalElem.textContent = formatRupiah(total);
     }
+    saveCartToStorage();
 }
 
 // Adds a product to the cart or increments its quantity if already present
@@ -122,11 +149,14 @@ function clearCart() {
     for (const key of itemKeys) {
         delete cart[key];
     }
+    try {
+        localStorage.removeItem('pos_cart');
+    } catch (e) {}
     renderCart();
 }
 
-// Processes the checkout: sends cart items to backend to deduct product stock from database
-async function processPayment() {
+// Redirects to the payment page with current cart items
+function processPayment() {
     const items = Object.values(cart);
 
     // Validate that the cart contains at least one item
@@ -135,43 +165,8 @@ async function processPayment() {
         return;
     }
 
-    // Disable pay button temporarily to prevent multiple submissions
-    const payBtn = document.querySelector('.pay_btn');
-    if (payBtn) payBtn.disabled = true;
-
-    try {
-        // Send cart data as a JSON payload to the checkout backend endpoint
-        const response = await fetch('actions/do_checkout.php', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ items: items })
-        });
-
-        const result = await response.json();
-
-        // Handle response from the server
-        if (result.success) {
-            alert(result.message);
-
-            // Empty the cart in memory
-            for (const key in cart) {
-                delete cart[key];
-            }
-
-            // Reload the page to refresh product list and stock counts from the database
-            window.location.href = 'home.php?thanks=1';
-        } else {
-            // Display error returned by the server (e.g., insufficient stock)
-            alert('Checkout failed: ' + result.message);
-            if (payBtn) payBtn.disabled = false;
-        }
-    } catch (error) {
-        console.error('Error during checkout:', error);
-        alert('An unexpected error occurred while communicating with the server.');
-        if (payBtn) payBtn.disabled = false;
-    }
+    saveCartToStorage();
+    window.location.href = 'payment.php';
 }
 
 // Updates the live clock and date display in the top bar
@@ -273,6 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    loadCartFromStorage();
     renderCart();
 
     // Initializes live clock and updates every second

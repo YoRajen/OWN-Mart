@@ -1,0 +1,451 @@
+/* ==========================================================
+   OWN MART - PAYMENT PAGE STYLES (payment.css)
+   Aesthetic: Neo-Retro / Industrial POS Hardware
+   ========================================================== */
+
+.payment_main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 32px 24px;
+    background-color: var(--color-chassis);
+    min-height: calc(100vh - 75px);
+    overflow-y: auto;
+}
+
+.payment_wrapper {
+    width: 100%;
+    max-width: 1080px;
+    background-color: var(--color-white);
+    border: var(--retro-border-thick);
+    box-shadow: var(--retro-shadow-lg);
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header */
+.payment_header {
+    background-color: var(--color-slate);
+    color: var(--color-white);
+    padding: 18px 24px;
+    border-bottom: var(--retro-border-thick);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.payment_header_title_group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.payment_header_title {
+    font-size: 24px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0;
+}
+
+.payment_terminal_badge {
+    display: inline-block;
+    background-color: var(--color-orange);
+    color: var(--color-black);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border: 1.5px solid var(--color-black);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.payment_order_date {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* Two-column layout */
+.payment_body {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 0;
+    background-color: var(--color-white);
+}
+
+@media (max-width: 860px) {
+    .payment_body {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Left Panel: Order Summary */
+.payment_summary_panel {
+    padding: 24px;
+    border-right: var(--retro-border-thick);
+    display: flex;
+    flex-direction: column;
+    background-color: #fafbfc;
+}
+
+@media (max-width: 860px) {
+    .payment_summary_panel {
+        border-right: none;
+        border-bottom: var(--retro-border-thick);
+    }
+}
+
+.panel_heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: var(--retro-border-dashed);
+}
+
+.panel_title {
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--color-slate);
+}
+
+.item_count_pill {
+    background-color: var(--color-chassis);
+    border: var(--retro-border);
+    padding: 2px 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Compact Table */
+.compact_table_container {
+    max-height: 380px;
+    overflow-y: auto;
+    border: var(--retro-border);
+    background-color: var(--color-white);
+    margin-bottom: 20px;
+}
+
+.compact_cart_table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+}
+
+.compact_cart_table th {
+    background-color: var(--color-slate);
+    color: var(--color-white);
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.compact_cart_table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    vertical-align: middle;
+}
+
+.compact_cart_table tr:last-child td {
+    border-bottom: none;
+}
+
+.compact_cart_table tr:nth-child(even) {
+    background-color: #f7f9fa;
+}
+
+.item_name_cell {
+    font-weight: 600;
+    color: var(--color-black);
+    word-break: break-word;
+}
+
+.item_qty_badge {
+    display: inline-block;
+    background-color: var(--color-chassis);
+    border: 1px solid var(--color-black);
+    padding: 2px 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.mono_cell {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.text_right {
+    text-align: right;
+}
+
+/* Totals Box */
+.payment_totals_card {
+    background-color: var(--color-white);
+    border: var(--retro-border);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.totals_row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color: #4a5568;
+    font-family: var(--font-mono);
+}
+
+.totals_row.grand_total {
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: var(--retro-border-thick);
+    color: var(--color-black);
+}
+
+.grand_total_label {
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.grand_total_amount {
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--color-orange);
+    text-shadow: 1px 1px 0 var(--color-black);
+}
+
+/* Right Panel: Payment Method & Actions */
+.payment_method_panel {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background-color: var(--color-white);
+}
+
+.method_selection_group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.payment_method_card {
+    border: var(--retro-border-thick);
+    box-shadow: var(--retro-shadow);
+    padding: 16px;
+    background-color: #fff;
+    cursor: default;
+    transition: transform 0.1s ease;
+}
+
+.payment_method_card.selected {
+    background-color: #fffaf5;
+    border-color: var(--color-black);
+    outline: 2px solid var(--color-orange);
+    outline-offset: 2px;
+}
+
+.method_card_header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.qris_logo_badge {
+    background-color: #ffff;
+    color: #ffffff;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border: 1.5px solid var(--color-black);
+    letter-spacing: 1px;
+}
+
+.method_status_tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #155724;
+    text-transform: uppercase;
+}
+
+.method_card_body h3 {
+    margin: 0 0 6px 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-black);
+}
+
+.method_card_body p {
+    margin: 0;
+    font-size: 13px;
+    color: #4a5568;
+    line-height: 1.4;
+}
+
+/* Info Alert Box */
+.payment_notice_box {
+    background-color: #e8f4fd;
+    border: var(--retro-border);
+    padding: 12px 14px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.notice_icon {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: #0056b3;
+    font-size: 16px;
+}
+
+.notice_text {
+    color: #1a365d;
+}
+
+/* Action Buttons */
+.payment_actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: auto;
+}
+
+.btn_pay_confirm {
+    width: 100%;
+    padding: 16px;
+    background-color: var(--color-orange);
+    color: var(--color-black);
+    border: var(--retro-border-thick);
+    box-shadow: var(--retro-shadow);
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.btn_pay_confirm:hover:not(:disabled) {
+    background-color: #f76f16;
+}
+
+.btn_pay_confirm:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--color-black);
+}
+
+.btn_pay_confirm:disabled {
+    background-color: #cbd5e0;
+    cursor: not-allowed;
+    color: #718096;
+    box-shadow: none;
+}
+
+.btn_back_to_cart {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--color-white);
+    color: var(--color-black);
+    border: var(--retro-border);
+    box-shadow: var(--retro-shadow-sm);
+    font-family: var(--font-heading);
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-align: center;
+    text-decoration: none;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    display: inline-block;
+    box-sizing: border-box;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.btn_back_to_cart:hover {
+    background-color: var(--color-chassis);
+}
+
+.btn_back_to_cart:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--color-black);
+}
+
+/* Empty State */
+.payment_empty_state {
+    padding: 60px 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.empty_state_icon {
+    font-size: 48px;
+    margin-bottom: 8px;
+}
+
+.empty_state_title {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0;
+    font-family: var(--font-heading);
+}
+
+.empty_state_text {
+    font-size: 14px;
+    color: #555;
+    max-width: 420px;
+    margin: 0;
+    font-family: var(--font-mono);
+}
+
+.btn_start_order {
+    margin-top: 12px;
+    padding: 14px 28px;
+    background-color: var(--color-orange);
+    color: var(--color-black);
+    border: var(--retro-border-thick);
+    box-shadow: var(--retro-shadow);
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-decoration: none;
+}

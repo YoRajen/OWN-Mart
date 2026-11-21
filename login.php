@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - OWN Cashier</title>
+    <title>Login - OWN Mart</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -88,7 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="login_page">
         <form class="login_card" method="post" action="login.php" autocomplete="on">
             <div class="login_head">
-                <h1>OWN Cashier</h1>
+                <h1>OWN Mart</h1>
                 <p>Staff login</p>
             </div>
             <div class="login_body">

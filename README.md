@@ -1,4 +1,4 @@
-# OWN Cashier System
+# OWN Mart - Cashier System
 
 A web-based cashier (point of sale) and product management application built with
 plain PHP (PDO), MySQL, HTML, CSS and a little JavaScript. No framework, no Composer required.
@@ -33,7 +33,7 @@ plain PHP (PDO), MySQL, HTML, CSS and a little JavaScript. No framework, no Comp
 | `admin` | Account Management, Log Management | `accounts.php` |
 | `cashier` (self-service kiosk) | Home, Order. After the staff password: Dashboard, Product Management | `home.php` |
 
-The top bar lives in `includes/topbar.php`. Clicking the "OWN Cashier" brand returns to the role's home page.
+The top bar lives in `includes/topbar.php`. Clicking the "OWN Mart" brand returns to the role's home page.
 The role is stored in `users.role` and copied into the session at login.
 
 > Navigation only hides links. Access control must be enforced on the server of every page and endpoint

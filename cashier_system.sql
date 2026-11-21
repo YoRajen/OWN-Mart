@@ -1,5 +1,5 @@
 -- =====================================================================
--- OWN Cashier System - database schema
+-- OWN Mart System - database schema
 -- Import via phpMyAdmin (Import tab) or:  mysql -u root < cashier_system.sql
 -- Database name matches .env.example (DB_DATABASE=cashier_system)
 -- =====================================================================

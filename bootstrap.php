@@ -18,13 +18,13 @@ if (!empty($_SERVER['PATH_INFO'])) {
 // Settings
 // ---------------------------------------------------------------------
 const KIOSK_SESSION_SECONDS = 31536000; // cashier (self-service) accounts stay signed in until staff log out
-const STAFF_IDLE_TIMEOUT    = 1800;     // admins are signed out after 30 minutes without activity
-const STAFF_UNLOCK_SECONDS  = 600;      // staff menu on a kiosk locks again after 10 minutes
-const GATE_MAX_FAILS        = 5;        // wrong staff passwords before a temporary lock
-const GATE_LOCK_SECONDS     = 60;
+const STAFF_IDLE_TIMEOUT = 1800;     // admins are signed out after 30 minutes without activity
+const STAFF_UNLOCK_SECONDS = 600;      // staff menu on a kiosk locks again after 10 minutes
+const GATE_MAX_FAILS = 5;        // wrong staff passwords before a temporary lock
+const GATE_LOCK_SECONDS = 60;
 
-$tbBase    = base_path();
-$tbEsc     = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+$tbBase = base_path();
+$tbEsc = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 
 // ---------------------------------------------------------------------
 // Session
@@ -47,8 +47,8 @@ if (session_status() === PHP_SESSION_NONE) {
 
     session_set_cookie_params([
         'lifetime' => 0,
-        'path'     => '/',
-        'secure'   => !empty($_SERVER['HTTPS']),
+        'path' => '/',
+        'secure' => !empty($_SERVER['HTTPS']),
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
@@ -69,7 +69,7 @@ function base_path(): string
         return $base;
     }
     $root = str_replace('\\', '/', (string) realpath((string) ($_SERVER['DOCUMENT_ROOT'] ?? '')));
-    $dir  = str_replace('\\', '/', __DIR__); // bootstrap.php lives in the project root
+    $dir = str_replace('\\', '/', __DIR__); // bootstrap.php lives in the project root
 
     if ($root !== '' && stripos($dir, $root) === 0) {
         $base = rtrim(substr($dir, strlen($root)), '/');
@@ -90,7 +90,7 @@ function redirect(string $path): never
 function safe_return(string $page): string
 {
     $page = basename($page);
-    return in_array($page, ['home.php', 'index.php', 'dashboard.php', 'products.php'], true) ? $page : 'home.php';
+    return in_array($page, ['home.php', 'index.php', 'dashboard.php', 'products.php', 'payment.php'], true) ? $page : 'home.php';
 }
 
 // ---------------------------------------------------------------------
@@ -243,10 +243,10 @@ function persist_session_cookie(): void
     }
     $p = session_get_cookie_params();
     setcookie(session_name(), session_id(), [
-        'expires'  => time() + KIOSK_SESSION_SECONDS,
-        'path'     => $p['path'],
-        'domain'   => $p['domain'],
-        'secure'   => $p['secure'],
+        'expires' => time() + KIOSK_SESSION_SECONDS,
+        'path' => $p['path'],
+        'domain' => $p['domain'],
+        'secure' => $p['secure'],
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
