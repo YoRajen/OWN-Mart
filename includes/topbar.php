@@ -12,7 +12,7 @@
  *                                 either unlock the staff menu (Dashboard, Product Management)
  *                                 for a few minutes, or to log out.
  *
- * The brand ("OWN Cashier") links to the role's home page (home_page() in bootstrap.php).
+ * The brand ("OWN Mart") links to the role's home page (home_page() in bootstrap.php).
  * On index.php, kiosk accounts also get assets/kiosk.js (idle reset back to the home screen).
  */
 
@@ -58,7 +58,7 @@ $tbLeft = $tbUnlocked ? max(0, (int) $_SESSION['staff_until'] - time()) : 0;
 
 <header class="top_bar top_bar_nav">
     <div class="brand_container">
-        <a class="title brand_link" href="<?= $tbEsc($tbBase . '/' . home_page()) ?>">OWN Cashier</a>
+        <a class="title brand_link" href="<?= $tbEsc($tbBase . '/' . home_page()) ?>">OWN Mart</a>
     </div>
 
     <nav class="topbar_nav" aria-label="Main navigation">
@@ -135,7 +135,7 @@ $tbLeft = $tbUnlocked ? max(0, (int) $_SESSION['staff_until'] - time()) : 0;
 
             document.getElementById('staff_open').addEventListener('click', open);
             document.getElementById('staff_cancel').addEventListener('click', () => dlg.close());
-                            <?php if ($tbFlash !== null): ?> open(); <?php endif; ?>
+                    <?php if ($tbFlash !== null): ?> open(); <?php endif; ?>
 
             const timer = document.getElementById('staff_timer');
             if (timer) {

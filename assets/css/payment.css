@@ -1,5 +1,5 @@
 /* ==========================================================
-   OWN CASHIER - PAYMENT PAGE STYLES (payment.css)
+   OWN MART - PAYMENT PAGE STYLES (payment.css)
    Aesthetic: Neo-Retro / Industrial POS Hardware
    ========================================================== */
 
@@ -278,7 +278,7 @@
 }
 
 .qris_logo_badge {
-    background-color: #c90000;
+    background-color: #ffff;
     color: #ffffff;
     font-family: var(--font-mono);
     font-size: 15px;

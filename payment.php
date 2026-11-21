@@ -6,7 +6,7 @@ require_once __DIR__ . '/bootstrap.php';
 require_login();
 
 $tbBase = base_path();
-$tbEsc  = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+$tbEsc = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -14,15 +14,17 @@ $tbEsc  = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payment - OWN Cashier</title>
+    <title>Payment - OWN Mart</title>
     <!-- Retro Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="<?= $tbEsc($tbBase) ?>/assets/css/styles.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/styles.css') ?>">
-    <link rel="stylesheet" href="<?= $tbEsc($tbBase) ?>/assets/css/payment.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/payment.css') ?>">
+    <link rel="stylesheet"
+        href="<?= $tbEsc($tbBase) ?>/assets/css/styles.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/styles.css') ?>">
+    <link rel="stylesheet"
+        href="<?= $tbEsc($tbBase) ?>/assets/css/payment.css?v=<?= (int) @filemtime(__DIR__ . '/assets/css/payment.css') ?>">
 </head>
 
 <body>
@@ -90,12 +92,14 @@ $tbEsc  = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF
                         <div class="method_selection_group">
                             <div class="payment_method_card selected">
                                 <div class="method_card_header">
-                                    <span class="qris_logo_badge">QRIS</span>
+                                    <div class="qris_logo_badge">
+                                        <img src="assets/image/QRIS.svg" alt="QRIS">
+                                    </div>
                                     <span class="method_status_tag">SELECTED</span>
                                 </div>
                                 <div class="method_card_body">
                                     <h3>Quick Response Code Indonesian Standard</h3>
-                                    <p>Cashless payment via mobile banking or e-wallet (GoPay, OVO, ShopeePay, Dana, BCA, etc.).</p>
+                                    <p>GoPay, OVO, ShopeePay, Dana, BCA, etc.</p>
                                 </div>
                             </div>
                         </div>
@@ -103,7 +107,8 @@ $tbEsc  = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF
                         <div class="payment_notice_box">
                             <span class="notice_icon">[i]</span>
                             <div class="notice_text">
-                                Direct checkout mode is enabled. Click <strong>CHECKOUT NOW</strong> to process items and update store stock.
+                                Direct checkout mode is enabled. Click <strong>CHECKOUT NOW</strong> to process items
+                                and update store stock.
                             </div>
                         </div>
                     </div>
@@ -123,7 +128,8 @@ $tbEsc  = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF
             <div class="payment_empty_state" id="payment_empty" style="display: none;">
                 <div class="empty_state_icon">&#128722;</div>
                 <h2 class="empty_state_title">YOUR CART IS EMPTY</h2>
-                <p class="empty_state_text">There are no items to pay for. Please choose products from the order catalog first.</p>
+                <p class="empty_state_text">There are no items to pay for. Please choose products from the order catalog
+                    first.</p>
                 <a href="index.php" class="btn_start_order">START ORDER</a>
             </div>
         </div>
@@ -231,7 +237,7 @@ $tbEsc  = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF
                     // Empty the cart from localStorage
                     try {
                         localStorage.removeItem('pos_cart');
-                    } catch (e) {}
+                    } catch (e) { }
 
                     // Redirect back to home with thanks banner
                     window.location.href = 'home.php?thanks=1';
@@ -276,7 +282,7 @@ $tbEsc  = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF
             if (!fullscreen) {
                 const docEl = document.documentElement;
                 if (docEl.requestFullscreen) {
-                    docEl.requestFullscreen().catch(() => {});
+                    docEl.requestFullscreen().catch(() => { });
                 } else if (docEl.webkitRequestFullscreen) {
                     docEl.webkitRequestFullscreen();
                 } else if (docEl.mozRequestFullScreen) {
