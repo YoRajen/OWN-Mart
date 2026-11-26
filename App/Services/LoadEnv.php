@@ -31,14 +31,14 @@ class LoadEnv
      */
     public static function fromFile(string $path): LoadEnv
     {
-        // Check Folder Existence
-        if (!is_dir($path)) {
-            $envFiles = glob(rtrim($path, '/\\') . '/*.env') ?: [];
-        } elseif (is_file($path)){
+        // A single .env file, or a folder containing *.env files.
+        // A missing path is not an error: in Docker the settings come from real environment variables.
+        if (is_file($path)) {
             $envFiles = [$path];
-        }
-        else {
-            throw new \InvalidArgumentException("The specified folder path does not exist: $path");
+        } elseif (is_dir($path)) {
+            $envFiles = glob(rtrim($path, '/\\') . '/*.env') ?: [];
+        } else {
+            $envFiles = [];
         }
 
         // Loop through the folder to find .env files
