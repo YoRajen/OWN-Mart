@@ -161,3 +161,113 @@
     display: block;
     border: var(--retro-border);
 }
+
+/* --- Product Management: messages, edit panel, inline forms, categories --- */
+.pm_note_ok {
+    background-color: #d9f2d0;
+}
+
+.pm_note_error {
+    background-color: #ffd0c4;
+    font-weight: 700;
+}
+
+.pm_panel_edit {
+    border-color: var(--color-orange);
+    box-shadow: 3px 3px 0px var(--color-orange);
+}
+
+.pm_label {
+    display: block;
+    margin-bottom: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.pm_static {
+    padding: 9px 0;
+    font-family: var(--font-mono);
+    font-size: 14px;
+}
+
+.pm_subheading {
+    margin: 22px 0 12px;
+    font-family: var(--font-heading);
+    font-size: 16px;
+}
+
+a.pm_btn {
+    display: inline-block;
+    text-decoration: none;
+    text-align: center;
+}
+
+.pm_btn_plain {
+    background-color: var(--color-white);
+}
+
+.pm_btn_small {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+.pm_btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.pm_buttons {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.pm_buttons .pm_btn {
+    white-space: nowrap;
+}
+
+.pm_inline {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.pm_inline input {
+    width: 110px;
+    box-sizing: border-box;
+    padding: 6px 8px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    border: var(--retro-border);
+    background-color: var(--color-chassis);
+}
+
+.pm_inline input[type="text"] {
+    width: 200px;
+}
+
+.pm_row_actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.pm_group_row th {
+    padding-top: 16px;
+    font-family: var(--font-heading);
+    font-size: 14px;
+    text-transform: uppercase;
+    background-color: var(--color-chassis);
+}
+
+.pm_row_active td {
+    background-color: #fff3c4;
+}
+
+.pm_out {
+    font-weight: 700;
+    color: #b3261e;
+}
