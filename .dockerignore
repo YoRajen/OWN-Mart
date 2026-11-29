@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env
+.vscode
+.idea
+documentation
+documentations
+storage
+uploads/products
+docker-compose.yml
+Dockerfile
+*.rar
+*.zip

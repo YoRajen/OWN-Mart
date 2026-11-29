@@ -1,0 +1,65 @@
+# OWN Mart - local development stack
+#
+#   docker compose up -d --build     start (first run imports cashier_system.sql)
+#   docker compose logs -f app       see PHP / Apache errors
+#   docker compose down              stop (data is kept)
+#   docker compose down -v           stop AND delete the database, photos and sessions
+#
+# App:         http://localhost:8080/login.php
+# phpMyAdmin:  http://localhost:8081   (server: db, user: ownmart, password below)
+#
+# These passwords are for local development only.
+
+services:
+  app:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      DB_TYPE: mysql
+      DB_HOST: db              # the service name below, not "localhost"
+      DB_DATABASE: cashier_system
+      DB_USER: ownmart
+      DB_PASSWORD: ownmart_dev_pw
+      DB_CHARSET: utf8mb4
+    volumes:
+      # Live code editing: changes on your laptop show up without rebuilding
+      - ./:/var/www/html
+      # Keep photos and sessions in Docker volumes (they are git-ignored anyway)
+      - uploads:/var/www/html/uploads/products
+      - sessions:/var/www/html/storage/sessions
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.4        # same family as XAMPP's MariaDB
+    environment:
+      MARIADB_ROOT_PASSWORD: root_dev_pw
+      MARIADB_DATABASE: cashier_system
+      MARIADB_USER: ownmart
+      MARIADB_PASSWORD: ownmart_dev_pw
+    volumes:
+      - dbdata:/var/lib/mysql
+      # Runs only when the database volume is empty (first start, or after "down -v")
+      - ./cashier_system.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  dbdata:
+  uploads:
+  sessions:

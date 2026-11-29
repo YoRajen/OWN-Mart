@@ -11,12 +11,20 @@ use PDO;
 
 $loader = LoadEnv::fromFile(__DIR__ . '/../../.env');
 $loader->load();
-$_ENV['DB_TYPE'] = $_ENV['DB_TYPE'] ?? 'mysql';
-$_ENV['DB_HOST'] = $_ENV['DB_HOST'] ?? 'localhost';
-$_ENV['DB_DATABASE'] = $_ENV['DB_DATABASE'] ?? 'cashier_system';
-$_ENV['DB_USER'] = $_ENV['DB_USER'] ?? 'root';
-$_ENV['DB_PASSWORD'] = $_ENV['DB_PASSWORD'] ?? '';
-$_ENV['DB_CHARSET'] = $_ENV['DB_CHARSET'] ?? 'utf8mb4';
+
+// Priority: real environment variable (Docker) > .env file (XAMPP) > default.
+foreach ([
+    'DB_TYPE'     => 'mysql',
+    'DB_HOST'     => 'localhost',
+    'DB_DATABASE' => 'cashier_system',
+    'DB_USER'     => 'root',
+    'DB_PASSWORD' => '',
+    'DB_CHARSET'  => 'utf8mb4',
+] as $envName => $envDefault) {
+    $envValue = getenv($envName);
+    $_ENV[$envName] = $envValue !== false ? $envValue : ($_ENV[$envName] ?? $envDefault);
+}
+unset($envName, $envDefault, $envValue);
 
 
 /**

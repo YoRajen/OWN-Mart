@@ -115,6 +115,25 @@ Use a long, random password for the cashier account, because the password is als
    ```
 5. Open `http://localhost/OWN-Cashier-Sytem/login.php`.
 
+## Setup (Docker)
+
+Alternative to XAMPP. Needs Docker Desktop (Windows/macOS) or Docker Engine with the compose plugin.
+
+```
+docker compose up -d --build
+```
+
+- App: `http://localhost:8080/login.php` (served from the web root, so no `/OWN-Cashier-Sytem` in the URL)
+- phpMyAdmin: `http://localhost:8081` (server `db`, user `ownmart`, password `ownmart_dev_pw`)
+- On the first start the database container imports `cashier_system.sql`, including the sample `admin` and
+  `cashier` accounts. It only does this while the database volume is empty; to re-import, run
+  `docker compose down -v` (this deletes the database, product photos and sessions) and start again.
+- The database settings come from `environment:` in `docker-compose.yml`, which overrides `.env`.
+  Inside Docker the database host is `db`, not `localhost`.
+- The project folder is mounted into the container, so code changes show up without rebuilding.
+  Product photos and sessions live in Docker volumes.
+- Logs: `docker compose logs -f app`
+
 If you already have a database from an earlier version, add the new columns instead of re-importing:
 
 ```sql
