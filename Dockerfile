@@ -25,3 +25,7 @@ RUN mkdir -p uploads/products storage/sessions \
     && chown -R www-data:www-data uploads storage
 
 EXPOSE 80
+
+
+## Run the sql script to create the database and tables
+COPY cashier_system.sql /docker-entrypoint-initdb.d/init.sql
