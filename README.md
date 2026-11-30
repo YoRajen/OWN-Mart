@@ -77,9 +77,13 @@ Use a long, random password for the cashier account, because the password is als
 | `index.php` | logged in | done (order screen) |
 | `actions/do_checkout.php` | logged in (JSON API) | done |
 | `dashboard.php` | cashier, after staff unlock | placeholder |
-| `products.php` | cashier, after staff unlock | skeleton (add form with required photo, product list; actions not implemented) |
-| `actions/product_create.php` | cashier (POST) | placeholder |
-| `actions/product_delete.php` | cashier (POST) | placeholder |
+| `products.php` | cashier after staff unlock, admin | done (add, edit, stock, delete products; categories) |
+| `actions/product_create.php` | same (POST) | done: add a product with its required photo |
+| `actions/product_update.php` | same (POST) | done: edit name, price, category, optionally replace the photo |
+| `actions/product_stock.php` | same (POST) | done: add or remove stock (never below 0) |
+| `actions/product_delete.php` | same (POST) | done: delete a product and its photo file |
+| `actions/category_save.php` | same (POST) | done: add or rename a category |
+| `actions/category_delete.php` | same (POST) | done: delete an empty category |
 | `accounts.php` | admin | placeholder |
 | `logs.php` | admin | placeholder |
 
@@ -185,7 +189,7 @@ OWN-Cashier-Sytem/
 ├── logout.php             Logout (POST + CSRF; cashier accounts need their password)
 ├── staff_gate.php         Password gate: unlock or lock the staff menu
 ├── dashboard.php          Placeholder: sales metrics (cashier)
-├── products.php           Skeleton: add form with required photo, product list, delete button
+├── products.php           Product Management: products (add, edit, stock, delete) and categories
 ├── accounts.php           Placeholder: user accounts (admin)
 ├── logs.php               Placeholder: audit log viewer (admin)
 ├── bootstrap.php          Session, autoload, DB, redirect(), require_login(), require_role()
@@ -193,10 +197,15 @@ OWN-Cashier-Sytem/
 ├── cashier_system.sql     Schema and sample data
 ├── actions/
 │   ├── do_checkout.php        Checkout endpoint (JSON)
-│   ├── product_create.php     Placeholder: add a product with its photo
-│   └── product_delete.php     Placeholder: delete a product and its photo file
+│   ├── product_create.php     Add a product with its photo
+│   ├── product_update.php     Edit a product, optionally replace its photo
+│   ├── product_stock.php      Add or remove stock
+│   ├── product_delete.php     Delete a product and its photo file
+│   ├── category_save.php      Add or rename a category
+│   └── category_delete.php    Delete an empty category
 ├── includes/
-│   └── topbar.php         Shared role-aware top bar
+│   ├── topbar.php         Shared role-aware top bar
+│   └── product_management.php  Product Management helpers: access check, validation, id generation
 ├── assets/
 │   ├── css/               styles.css, topbar.css, product_image.css
 │   ├── js/                script.js (cart, checkout, filters, clock), kiosk.js (idle reset)
@@ -232,7 +241,9 @@ Every product has exactly one photo, and it is required.
   uploads/*
   !uploads/.htaccess
   ```
-- **Status:** the order screen already shows photos. The add and delete actions are placeholders for now
+- **Editing a product:** a new photo is optional. It is saved first, and the old file is removed only after the
+  update is committed.
+- **Status:** add, edit and delete work. Still open: EXIF orientation, orphan cleanup, thumbnails
   (see [TODO.md](TODO.md), section 7).
 
 ## Database tables

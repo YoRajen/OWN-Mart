@@ -1,18 +1,87 @@
 <?php
 /*
- * Add product (with its REQUIRED photo)        POST, multipart/form-data
+ * Add a product with its REQUIRED photo.        POST, multipart/form-data (form on products.php)
+ * Fields: csrf, product_name, product_price, product_stock, category_id, product_image (file)
  *
- * Planned flow:
- *   1. require_once __DIR__ . '/../bootstrap.php'; require_staff();  POST only; csrf_valid()
- *   2. Validate: name (1-150 chars), price >= 0, stock >= 0 (whole numbers), category exists,
- *      a photo was sent (REQUIRED). On any error: flash message + redirect back (no half-saved data).
- *   3. Start a transaction and generate the product id from the category code (e.g. DR004),
- *      locking the category's products so two requests cannot get the same id.
- *   4. $file = ProductImage::store($_FILES['product_image'], $productId);
- *        - checks size, real MIME type and dimensions, re-encodes the image, returns a generated file name
- *        - throws RuntimeException with a user-safe message ("A product photo is required.", ...)
- *   5. INSERT INTO products (product_id, product_name, product_price, product_stock, product_image, category_id)
- *      If the INSERT (or the commit) fails: ProductImage::delete($file) so no orphan file is left behind.
- *   6. Log the event in activity_logs (product.create) once ActivityLogger exists.
- *   7. $_SESSION['pm_flash'] = ['type' => 'ok', 'message' => '...']; redirect('products.php');  (PRG)
+ * The id is generated from the category code (DR001, DR002, ...). The photo is validated and
+ * re-encoded by ProductImage::store(); if saving the row fails, the stored photo is removed again.
  */
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../includes/product_management.php';
+
+use App\Services\DatabaseConnection;
+use App\Services\ProductImage;
+
+pm_begin_action();
+
+$name       = pm_post_name('product_name');
+$price      = pm_post_uint('product_price', PM_MAX_PRICE);
+$stock      = pm_post_uint('product_stock', PM_MAX_STOCK);
+$categoryId = pm_post_uint('category_id', PHP_INT_MAX);
+$photo      = pm_uploaded_photo();
+
+// Keep what was typed, so the form is not empty after an error (the photo has to be chosen again)
+$_SESSION['pm_old'] = [
+    'product_name'  => $name,
+    'product_price' => pm_post_string('product_price'),
+    'product_stock' => pm_post_string('product_stock'),
+    'category_id'   => pm_post_string('category_id'),
+];
+
+$error = pm_validate_product($name, $price, $categoryId);
+if ($error === null && $stock === null) {
+    $error = 'The stock must be a whole number from 0 to ' . number_format(PM_MAX_STOCK, 0, ',', '.') . '.';
+}
+if ($error === null && $photo === null) {
+    $error = 'A product photo is required.';
+}
+if ($error !== null) {
+    pm_fail($error);
+}
+
+$db        = DatabaseConnection::getConnectionInstance();
+$pdo       = DatabaseConnection::getConnection();
+$file      = null;
+$productId = '';
+
+try {
+    $pdo->beginTransaction();
+
+    $code      = pm_lock_category($db, $categoryId);
+    $productId = pm_next_product_id($db, $code);
+    $file      = ProductImage::store($photo, $productId); // throws RuntimeException with a user-safe message
+
+    $db->query(
+        'INSERT INTO products (product_id, product_name, product_price, product_stock, product_image, category_id)
+         VALUES (:id, :name, :price, :stock, :image, :category)',
+        [
+            'id'       => $productId,
+            'name'     => $name,
+            'price'    => $price,
+            'stock'    => $stock,
+            'image'    => $file,
+            'category' => $categoryId,
+        ]
+    );
+
+    $pdo->commit();
+} catch (\PDOException $e) { // before RuntimeException: PDOException extends it, and its message is not for users
+    pm_rollback($pdo, $file);
+    error_log('Product create failed: ' . $e->getMessage());
+    pm_fail('The product could not be saved. Please try again.');
+} catch (\RuntimeException $e) {
+    pm_rollback($pdo, $file);
+    pm_fail($e->getMessage());
+} catch (\Throwable $e) {
+    pm_rollback($pdo, $file);
+    error_log('Product create failed: ' . $e->getMessage());
+    pm_fail('The product could not be saved. Please try again.');
+}
+
+// TODO (Log Management): ActivityLogger 'product.create' once it exists
+
+unset($_SESSION['pm_old']);
+pm_done("Added {$productId}: {$name}.");

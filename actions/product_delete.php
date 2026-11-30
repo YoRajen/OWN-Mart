@@ -1,20 +1,64 @@
 <?php
 /*
- * Delete product and remove its photo file       POST
+ * Delete a product and remove its photo file.        POST (delete button on products.php)
+ * Fields: csrf, product_id
  *
- * Planned flow:
- *   1. require_once __DIR__ . '/../bootstrap.php'; require_staff();  POST only; csrf_valid()
- *   2. Start a transaction:
- *        SELECT product_image FROM products WHERE product_id = :id FOR UPDATE
- *      Unknown id -> flash error and redirect.
- *   3. Once sales history exists (sale_items): do not hard-delete a product that was ever sold.
- *      Archive it instead (is_active = 0, hidden from the order screen) and keep its photo for old receipts.
- *   4. DELETE FROM products WHERE product_id = :id; COMMIT.
- *   5. AFTER the commit: ProductImage::delete($file)
- *        - removes uploads/products/<file> only; the shared placeholder and any name outside the
- *          upload folder are never touched
- *        - a failed unlink must not undo the delete: write it to error_log / activity_logs
- *          (an orphan file can be cleaned up later)
- *   6. Log the event in activity_logs (product.delete, with the id and file name).
- *   7. $_SESSION['pm_flash'] = ['type' => 'ok', 'message' => '...']; redirect('products.php');  (PRG)
+ * The row is deleted in a transaction; the photo file is removed only AFTER the commit.
+ * A failed file removal is logged and never undoes the delete (an orphan file can be cleaned up later).
+ *
+ * Note: once sales history exists (sale_items, see TODO.md section 8), a product that was ever sold
+ * should be archived (is_active = 0) instead of deleted, and keep its photo for old receipts.
  */
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../includes/product_management.php';
+
+use App\Services\DatabaseConnection;
+use App\Services\ProductImage;
+
+pm_begin_action();
+
+$productId = pm_post_product_id();
+if ($productId === '') {
+    pm_fail('Unknown product.');
+}
+
+$db  = DatabaseConnection::getConnectionInstance();
+$pdo = DatabaseConnection::getConnection();
+
+try {
+    $pdo->beginTransaction();
+
+    $db->query(
+        'SELECT product_name, product_image FROM products WHERE product_id = :id FOR UPDATE',
+        ['id' => $productId]
+    );
+    $rows = $db->getFetchResults();
+    if ($rows === []) {
+        throw new RuntimeException("Product {$productId} was already deleted.");
+    }
+    $name = (string) $rows[0]['product_name'];
+    $file = (string) $rows[0]['product_image'];
+
+    $db->query('DELETE FROM products WHERE product_id = :id', ['id' => $productId]);
+
+    $pdo->commit();
+} catch (\PDOException $e) {
+    pm_rollback($pdo);
+    error_log('Product delete failed: ' . $e->getMessage());
+    pm_fail('The product could not be deleted. Please try again.');
+} catch (\RuntimeException $e) {
+    pm_rollback($pdo);
+    pm_fail($e->getMessage());
+}
+
+// After the commit. ProductImage::delete() never touches the shared placeholder or anything outside uploads/products/
+if (ProductImage::isStoredName($file) && !ProductImage::delete($file)) {
+    error_log("Product delete: photo '{$file}' of {$productId} could not be removed.");
+}
+
+// TODO (Log Management): ActivityLogger 'product.delete' with the id and file name once it exists
+
+pm_done("Deleted {$productId}: {$name}.");
