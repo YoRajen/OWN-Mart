@@ -109,6 +109,25 @@ function current_user(): ?array
     return $_SESSION['user'] ?? null;
 }
 
+/**
+ * Record an audit event without allowing logging failures to affect the request.
+ *
+ * @param array<string, mixed> $event
+ */
+function activity_log(string $action, array $event = []): bool
+{
+    try {
+        return (new \App\Services\ActivityLogger())->log($action, $event);
+    } catch (Throwable $exception) {
+        try {
+            error_log('Activity log failure [' . substr($action, 0, 50) . ']: ' . get_class($exception));
+        } catch (Throwable) {
+            // Logging is best-effort; do not interrupt the request.
+        }
+        return false;
+    }
+}
+
 /** Cashier accounts run the self-service kiosk: always signed in, password needed to leave. */
 function is_kiosk(): bool
 {
@@ -164,6 +183,14 @@ function require_role(string ...$roles): void
 {
     require_login();
     if (!in_array(current_user()['role'] ?? '', $roles, true)) {
+        activity_log('access.denied', [
+            'level' => 'warning',
+            'description' => 'Authenticated user was denied access to a restricted page.',
+            'details' => [
+                'path' => basename((string) ($_SERVER['SCRIPT_NAME'] ?? '')),
+                'required_roles' => $roles,
+            ],
+        ]);
         http_response_code(403);
         exit('403 Forbidden');
     }

@@ -52,6 +52,11 @@ try {
     pm_fail($e->getMessage());
 }
 
-// TODO (Log Management): ActivityLogger 'category.delete' once it exists
+activity_log('category.delete', [
+    'entity_type' => 'category',
+    'entity_id' => (string) $categoryId,
+    'description' => 'Category deleted.',
+    'details' => ['name' => $name],
+]);
 
 pm_done("Deleted category \"{$name}\".");

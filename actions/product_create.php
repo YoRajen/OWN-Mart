@@ -81,7 +81,18 @@ try {
     pm_fail('The product could not be saved. Please try again.');
 }
 
-// TODO (Log Management): ActivityLogger 'product.create' once it exists
+activity_log('product.create', [
+    'entity_type' => 'product',
+    'entity_id' => $productId,
+    'description' => 'Product created.',
+    'details' => [
+        'name' => $name,
+        'price' => $price,
+        'stock' => $stock,
+        'category_id' => $categoryId,
+        'image' => $file,
+    ],
+]);
 
 unset($_SESSION['pm_old']);
 pm_done("Added {$productId}: {$name}.");

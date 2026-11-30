@@ -85,7 +85,7 @@ Use a long, random password for the cashier account, because the password is als
 | `actions/category_save.php` | same (POST) | done: add or rename a category |
 | `actions/category_delete.php` | same (POST) | done: delete an empty category |
 | `accounts.php` | admin | placeholder |
-| `logs.php` | admin | placeholder |
+| `logs.php` | admin | done (filters, pagination, details, CSV export and retention) |
 
 ## Requirements
 
@@ -274,7 +274,23 @@ never edited.
 | `ip_address`, `user_agent` | Where the request came from |
 | `created_at` | When it happened |
 
-Nothing writes to this table yet; the logger service is listed in [TODO.md](TODO.md).
+The shared `activity_log()` helper records authentication, staff-gate, product/category,
+checkout and access-denial events. Logging failures fall back to PHP's error log and do not
+interrupt the request. Passwords, tokens and similar secret fields are removed from event details.
+The admin page supports date, user, level, action and entity filters, pagination, CSV export,
+and a CSRF-protected retention purge.
+
+For an existing database, add the indexes used by login rate limiting:
+
+```sql
+ALTER TABLE activity_logs
+    ADD KEY idx_logs_username_time (username, created_at),
+    ADD KEY idx_logs_ip_time (ip_address, created_at);
+```
+
+Login failures are rate-limited using recent events matching either the attempted username or
+the request IP. User create/edit/delete events are not emitted yet because account management
+currently has no mutation endpoints.
 
 ## How it works
 
@@ -296,5 +312,6 @@ Nothing writes to this table yet; the logger service is listed in [TODO.md](TODO
 - `storage/` is protected by an automatically created `.htaccess` (`Require all denied`). Add `storage/` to `.gitignore`.
 - Product photos are validated by content, re-encoded and renamed, and `uploads/` cannot execute scripts (see Product photos).
 - Repeated failed logins lock the login form for 60 seconds (per session only; see TODO.md).
-- Audit logging is planned (`activity_logs`): passwords, tokens and other secrets must never be written to it.
+- Audit event details are sanitized to exclude password, token and other secret fields. Database
+  logging failures are sent to PHP's error log without interrupting the request.
 - Never commit `.env`. Keep it listed in `.gitignore`.
