@@ -7,6 +7,8 @@ documentation
 documentations
 storage
 uploads/products
+logs/*
+.copilot
 docker-compose.yml
 Dockerfile
 *.rar

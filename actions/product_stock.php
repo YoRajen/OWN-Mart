@@ -65,7 +65,16 @@ try {
     pm_fail($e->getMessage());
 }
 
-// TODO (Log Management): ActivityLogger 'product.stock' with old/new stock once it exists
+activity_log('product.stock', [
+    'entity_type' => 'product',
+    'entity_id' => $productId,
+    'description' => 'Product stock adjusted.',
+    'details' => [
+        'old_stock' => $current,
+        'change' => $change,
+        'new_stock' => $newStock,
+    ],
+]);
 
 $verb = $change > 0 ? 'Added ' . $change : 'Removed ' . abs($change);
 pm_done("{$verb} {$name} ({$productId}). Stock is now {$newStock}.");

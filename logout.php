@@ -14,6 +14,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrf_valid($_POST['csrf'] ?? null))
     if ($user !== null && is_kiosk()) {
         $error = gate_check((string) ($_POST['password'] ?? ''));
         if ($error !== null) {
+            activity_log('logout.denied', [
+                'level' => 'warning',
+                'description' => 'Kiosk logout was denied by the password gate.',
+                'details' => ['reason' => 'password_rejected'],
+            ]);
             $_SESSION['gate_flash'] = $error;
             redirect(safe_return((string) ($_POST['return'] ?? '')));
         }
@@ -22,6 +27,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrf_valid($_POST['csrf'] ?? null))
     // Remove the remember-me token (and cookies) if one is in use
     if ($user !== null && isset($_COOKIE['token'])) {
         (new TokenCredential(DatabaseConnection::getConnectionInstance()))->deleteToken((int) $user['id']);
+    }
+
+    if ($user !== null) {
+        activity_log('logout', [
+            'description' => 'User signed out.',
+        ]);
     }
 
     $_SESSION = [];

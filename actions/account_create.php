@@ -32,8 +32,10 @@ if ($error !== null) {
     am_fail($error);
 }
 
+$db = DatabaseConnection::getConnectionInstance();
+
 try {
-    DatabaseConnection::getConnectionInstance()->query(
+    $db->query(
         'INSERT INTO users (username, password, email, role) VALUES (:username, :password, :email, :role)',
         [
             'username' => $username,
@@ -42,6 +44,7 @@ try {
             'role'     => $role,
         ]
     );
+    $userId = $db->getLastInsertId();
 } catch (\PDOException $e) {
     if (am_is_duplicate($e)) {
         am_fail('That username or email address is already used by another account.');
@@ -50,7 +53,16 @@ try {
     am_fail('The account could not be created. Please try again.');
 }
 
-// TODO (Log Management): ActivityLogger 'user.create' once it exists (never log the password)
+activity_log('user.create', [
+    'entity_type' => 'user',
+    'entity_id' => $userId,
+    'description' => 'User account created.',
+    'details' => [
+        'username' => $username,
+        'email' => $email,
+        'role' => $role,
+    ],
+]);
 
 unset($_SESSION['am_old']);
 am_done("Created {$role} account \"{$username}\".");

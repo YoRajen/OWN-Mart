@@ -59,6 +59,11 @@ if (ProductImage::isStoredName($file) && !ProductImage::delete($file)) {
     error_log("Product delete: photo '{$file}' of {$productId} could not be removed.");
 }
 
-// TODO (Log Management): ActivityLogger 'product.delete' with the id and file name once it exists
+activity_log('product.delete', [
+    'entity_type' => 'product',
+    'entity_id' => $productId,
+    'description' => 'Product deleted.',
+    'details' => ['name' => $name, 'image' => $file],
+]);
 
 pm_done("Deleted {$productId}: {$name}.");

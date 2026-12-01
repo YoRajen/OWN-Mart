@@ -20,6 +20,8 @@ $categoryId = pm_post_uint('category_id', PHP_INT_MAX);
 $isRename   = $categoryId !== null && $categoryId > 0;
 $name       = pm_post_name('category_name');
 $code       = strtoupper(pm_post_string('category_code'));
+$oldName    = null;
+$newCategoryId = null;
 
 if ($name === '') {
     pm_fail('Please enter a category name.');
@@ -49,6 +51,7 @@ try {
             'INSERT INTO categories (category_code, category_name) VALUES (:code, :name)',
             ['code' => $code, 'name' => $name]
         );
+        $newCategoryId = $db->getLastInsertId();
         $message = "Added category {$code}: {$name}.";
     }
 } catch (\PDOException $e) {
@@ -61,6 +64,13 @@ try {
     pm_fail('The category could not be saved. Please try again.');
 }
 
-// TODO (Log Management): ActivityLogger 'category.create' / 'category.update' once it exists
+activity_log($isRename ? 'category.update' : 'category.create', [
+    'entity_type' => 'category',
+    'entity_id' => (string) ($categoryId ?? $newCategoryId ?? ''),
+    'description' => $isRename ? 'Category renamed.' : 'Category created.',
+    'details' => $isRename
+        ? ['old_name' => $oldName, 'new_name' => $name]
+        : ['code' => $code, 'name' => $name],
+]);
 
 pm_done($message);

@@ -63,7 +63,7 @@ Done: see section 2. Still to do:
 - [ ] Payment step: checkout currently only deducts stock (cash call, QRIS or card; payment status per sale)
 - [ ] Order number and receipt (screen, and printer if available), also shown on the thank-you screen
 - [ ] "Call staff" button on the home and order screens, with a help request visible to staff
-- [ ] Log exit attempts in `activity_logs` (`staff.unlock`, `staff.denied`, `logout.denied`, `logout`)
+- [x] Log exit attempts in `activity_logs` (`staff.unlock`, `staff.denied`, `logout.denied`, `logout`)
 - [ ] Decide who may release a kiosk: the cashier account's own password (now), or a separate supervisor / admin password
 - [ ] Rate-limit the staff password per account and IP in the database, not only per session
 - [ ] Barcode scanner support on the order screen
@@ -85,19 +85,18 @@ Done: see section 2. Still to do:
 
 ## 6. Log Management (admin)
 
-- [x] `activity_logs` table and placeholder `logs.php`
-- [ ] `App/Services/ActivityLogger.php`: one `log()` method that fills in user, IP and user agent automatically
-- [ ] `App/Models/ActivityLogs.php`: reading and filtering for the page
-- [ ] Log these events: login success, failure and lockout; logout; user create, edit, role change, delete and
-      password reset; product and category create, edit and delete; stock adjustment; checkout and its failures
-      (such as insufficient stock); access denied (403)
-- [ ] Never log passwords, tokens or other secrets; keep `details` to old/new values and IDs
-- [ ] Logging must never break a request: wrap it in try/catch and fall back to `error_log()`
-- [ ] `logs.php`: `require_role('admin')`, paginated table, filters (date range, user, level, action, entity),
-      detail view of the JSON `details`
-- [ ] Export the filtered result to CSV
-- [ ] Retention: purge entries older than N days (scheduled task or admin button); no other deletes
-- [ ] Use the log for login rate limiting (count recent `login.failed` per username and IP)
+- [x] `activity_logs` table and admin-only `logs.php`
+- [x] `App/Services/ActivityLogger.php`: shared `log()` method fills in user, IP and user agent
+- [x] `App/Models/ActivityLogs.php`: filtered queries, pagination, CSV export and retention
+- [x] Log login success, failure and lockout; logout and staff-gate events; product/category changes;
+      stock adjustment; checkout success/failure; and access denied (403)
+- [x] Log user create, edit, role change, delete and password reset from the account management actions
+- [x] Remove secret-like fields from log details; event payloads contain IDs and relevant old/new values only
+- [x] Logging failures are caught and fall back to `error_log()` without breaking requests
+- [x] `logs.php`: admin guard, pagination, date/user/level/action/entity filters and JSON detail view
+- [x] Export the filtered result to CSV
+- [x] Admin retention control purges entries older than the selected period; no per-entry editing/deletion
+- [x] Use recent `login.failed` entries to rate-limit attempts by username or IP
 
 ## 7. Product Management
 

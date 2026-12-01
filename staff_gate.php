@@ -16,6 +16,13 @@ require_login();
 $return = safe_return((string) ($_POST['return'] ?? ''));
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_valid($_POST['csrf'] ?? null) || !is_kiosk()) {
+    if (current_user() !== null) {
+        activity_log('staff.denied', [
+            'level' => 'warning',
+            'description' => 'Staff menu access was denied.',
+            'details' => ['reason' => 'invalid_request'],
+        ]);
+    }
     redirect(home_page());
 }
 
@@ -26,9 +33,18 @@ if (($_POST['action'] ?? 'unlock') === 'lock') {
 
 $error = gate_check((string) ($_POST['password'] ?? ''));
 if ($error !== null) {
+    activity_log('staff.denied', [
+        'level' => 'warning',
+        'description' => 'Staff menu access was denied by the password gate.',
+        'details' => ['reason' => 'password_rejected'],
+    ]);
     $_SESSION['gate_flash'] = $error;
     redirect($return);
 }
 
 $_SESSION['staff_until'] = time() + STAFF_UNLOCK_SECONDS;
+activity_log('staff.unlock', [
+    'description' => 'Kiosk staff menu was unlocked.',
+    'details' => ['duration_seconds' => STAFF_UNLOCK_SECONDS],
+]);
 redirect('dashboard.php');

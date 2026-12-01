@@ -62,6 +62,11 @@ if ($userId === am_self_id()) {
     session_regenerate_id(true);
 }
 
-// TODO (Log Management): ActivityLogger 'user.password_reset' once it exists (never log the password)
+activity_log('user.password_reset', [
+    'entity_type' => 'user',
+    'entity_id' => (string) $target['id'],
+    'description' => 'User password reset.',
+    'details' => ['username' => $target['username']],
+]);
 
 am_done("Changed the password of \"{$target['username']}\". They have been signed out everywhere.");

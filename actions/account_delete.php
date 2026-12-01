@@ -53,6 +53,14 @@ try {
     am_fail($e->getMessage());
 }
 
-// TODO (Log Management): ActivityLogger 'user.delete' with the username once it exists
+activity_log('user.delete', [
+    'entity_type' => 'user',
+    'entity_id' => (string) $target['id'],
+    'description' => 'User account deleted.',
+    'details' => [
+        'username' => $target['username'],
+        'role' => $target['role'],
+    ],
+]);
 
 am_done("Deleted account \"{$target['username']}\".");

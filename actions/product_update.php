@@ -44,12 +44,20 @@ $oldFile = null;
 try {
     $pdo->beginTransaction();
 
-    $db->query('SELECT product_image FROM products WHERE product_id = :id FOR UPDATE', ['id' => $productId]);
+    $db->query(
+        'SELECT product_name, product_price, product_image, category_id FROM products WHERE product_id = :id FOR UPDATE',
+        ['id' => $productId]
+    );
     $rows = $db->getFetchResults();
     if ($rows === []) {
         pm_rollback($pdo);
         pm_fail("Product {$productId} does not exist anymore.");
     }
+    $oldValues = [
+        'name' => (string) $rows[0]['product_name'],
+        'price' => $rows[0]['product_price'],
+        'category_id' => $rows[0]['category_id'],
+    ];
     $oldFile = (string) $rows[0]['product_image'];
 
     pm_lock_category($db, $categoryId); // the category must still exist
@@ -93,6 +101,19 @@ if ($newFile !== null && ProductImage::isStoredName($oldFile) && !ProductImage::
     error_log("Product update: old photo '{$oldFile}' of {$productId} could not be removed.");
 }
 
-// TODO (Log Management): ActivityLogger 'product.update' with old/new values once it exists
+activity_log('product.update', [
+    'entity_type' => 'product',
+    'entity_id' => $productId,
+    'description' => 'Product updated.',
+    'details' => [
+        'old' => $oldValues,
+        'new' => [
+            'name' => $name,
+            'price' => $price,
+            'category_id' => $categoryId,
+            'image' => $newFile ?? $oldFile,
+        ],
+    ],
+]);
 
 pm_done("Saved changes to {$productId}: {$name}.");

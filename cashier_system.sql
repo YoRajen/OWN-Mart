@@ -112,6 +112,8 @@ CREATE TABLE activity_logs (
     PRIMARY KEY (id),
     KEY idx_logs_created (created_at),
     KEY idx_logs_user (user_id, created_at),
+    KEY idx_logs_username_time (username, created_at),
+    KEY idx_logs_ip_time (ip_address, created_at),
     KEY idx_logs_action (action, created_at),
     KEY idx_logs_entity (entity_type, entity_id),
     KEY idx_logs_level (level, created_at),

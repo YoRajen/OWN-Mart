@@ -25,6 +25,11 @@ function respond(bool $success, string $message, int $status = 200): never
 $data = json_decode(file_get_contents('php://input') ?: '', true);
 
 if (!is_array($data) || !isset($data['items']) || !is_array($data['items']) || $data['items'] === []) {
+    activity_log('checkout.failed', [
+        'level' => 'warning',
+        'description' => 'Checkout request contained an empty or invalid cart.',
+        'details' => ['reason' => 'invalid_cart'],
+    ]);
     respond(false, 'Cart is empty or invalid data provided.', 400);
 }
 
@@ -41,6 +46,11 @@ foreach ($data['items'] as $item) {
 }
 
 if ($cart === []) {
+    activity_log('checkout.failed', [
+        'level' => 'warning',
+        'description' => 'Checkout request contained no valid cart items.',
+        'details' => ['reason' => 'no_valid_items'],
+    ]);
     respond(false, 'No valid items to checkout.', 400);
 }
 
@@ -85,12 +95,35 @@ try {
 
     $pdo->commit();
 
+    activity_log('checkout.success', [
+        'entity_type' => 'sale',
+        'description' => 'Checkout completed and stock was deducted.',
+        'details' => ['items' => $cart],
+    ]);
     respond(true, 'Checkout successful! Products have been subtracted from inventory.');
+} catch (\PDOException $e) {
+    if ($pdo !== null && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    error_log('Checkout database error: ' . $e->getMessage());
+    activity_log('checkout.failed', [
+        'level' => 'error',
+        'entity_type' => 'sale',
+        'description' => 'Checkout could not be completed because of a database error.',
+        'details' => ['reason' => 'database_error', 'items' => $cart],
+    ]);
+    respond(false, 'An internal error occurred during checkout. Please try again.', 500);
 } catch (RuntimeException $e) {
     // Expected business errors (unknown product, not enough stock)
     if ($pdo !== null && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
+    activity_log('checkout.failed', [
+        'level' => 'warning',
+        'entity_type' => 'sale',
+        'description' => 'Checkout could not be completed because of a stock or product validation error.',
+        'details' => ['reason' => $e->getMessage(), 'items' => $cart],
+    ]);
     respond(false, $e->getMessage(), 409);
 } catch (Throwable $e) {
     // Unexpected errors (database down, SQL error): log details, hide them from the client
@@ -98,5 +131,11 @@ try {
         $pdo->rollBack();
     }
     error_log('Checkout error: ' . $e->getMessage());
+    activity_log('checkout.failed', [
+        'level' => 'error',
+        'entity_type' => 'sale',
+        'description' => 'Checkout could not be completed because of a server error.',
+        'details' => ['reason' => 'internal_error', 'items' => $cart],
+    ]);
     respond(false, 'An internal error occurred during checkout. Please try again.', 500);
 }

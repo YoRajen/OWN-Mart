@@ -28,25 +28,55 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Please enter your username and password.';
     } else {
         try {
-            if (auth()->authenticate($username, $password, $remember)) {
+            $rateLimited = false;
+            try {
+                $ipAddress = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+                $rateLimited = (new \App\Models\ActivityLogs())->isLoginRateLimited($username, $ipAddress);
+            } catch (Throwable $logReadError) {
+                error_log('Login rate-limit lookup failed: ' . get_class($logReadError));
+            }
+
+            if ($rateLimited) {
+                $error = 'Too many attempts. Try again in ' . LOCK_SECONDS . ' seconds.';
+            } elseif (auth()->authenticate($username, $password, $remember)) {
                 session_regenerate_id(true); // prevent session fixation
                 unset($_SESSION['fails'], $_SESSION['lock_until']);
+                activity_log('login.success', [
+                    'level' => 'info',
+                    'description' => 'User signed in successfully.',
+                ]);
                 if (is_kiosk()) {
                     persist_session_cookie(); // cashier stays signed in until staff log out
                 }
                 redirect(home_page());
+            } else {
+                // Generic message: don't reveal whether the username exists
+                $error = 'Invalid username or password.';
+                activity_log('login.failed', [
+                    'level' => 'warning',
+                    'username' => $username,
+                    'description' => 'Sign-in failed.',
+                ]);
+                $_SESSION['fails'] = ($_SESSION['fails'] ?? 0) + 1;
+                if ($_SESSION['fails'] >= MAX_FAILS) {
+                    $_SESSION['lock_until'] = time() + LOCK_SECONDS;
+                    $_SESSION['fails'] = 0;
+                    activity_log('login.lockout', [
+                        'level' => 'warning',
+                        'username' => $username,
+                        'description' => 'Login attempts triggered a temporary lockout.',
+                        'details' => ['window_seconds' => LOCK_SECONDS],
+                    ]);
+                }
+                usleep(300000); // small delay to slow down guessing
             }
-
-            // Generic message: don't reveal whether the username exists
-            $error = 'Invalid username or password.';
-            $_SESSION['fails'] = ($_SESSION['fails'] ?? 0) + 1;
-            if ($_SESSION['fails'] >= MAX_FAILS) {
-                $_SESSION['lock_until'] = time() + LOCK_SECONDS;
-                $_SESSION['fails'] = 0;
-            }
-            usleep(300000); // small delay to slow down guessing
         } catch (Throwable $e) {
             error_log('Login error: ' . $e->getMessage());
+            activity_log('login.error', [
+                'level' => 'error',
+                'username' => $username,
+                'description' => 'Sign-in could not be completed because of a server error.',
+            ]);
             $error = 'A server error occurred. Please try again.';
         }
     }
