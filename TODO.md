@@ -90,7 +90,7 @@ Done: see section 2. Still to do:
 - [x] `App/Models/ActivityLogs.php`: filtered queries, pagination, CSV export and retention
 - [x] Log login success, failure and lockout; logout and staff-gate events; product/category changes;
       stock adjustment; checkout success/failure; and access denied (403)
-- [ ] Log user create, edit, role change, delete and password reset when account mutation endpoints exist
+- [x] Log user create, edit, role change, delete and password reset from the account management actions
 - [x] Remove secret-like fields from log details; event payloads contain IDs and relevant old/new values only
 - [x] Logging failures are caught and fall back to `error_log()` without breaking requests
 - [x] `logs.php`: admin guard, pagination, date/user/level/action/entity filters and JSON detail view

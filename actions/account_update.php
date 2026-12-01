@@ -66,6 +66,37 @@ try {
     am_fail($e->getMessage(), $back);
 }
 
-// TODO (Log Management): ActivityLogger 'user.update' / 'user.role_change' with old/new values once it exists
+$oldValues = [
+    'email' => $target['email'],
+    'role' => $target['role'],
+];
+$newValues = [
+    'email' => $email,
+    'role' => $role,
+];
+
+activity_log('user.update', [
+    'entity_type' => 'user',
+    'entity_id' => (string) $target['id'],
+    'description' => 'User account updated.',
+    'details' => [
+        'username' => $target['username'],
+        'old' => $oldValues,
+        'new' => $newValues,
+    ],
+]);
+
+if ($oldValues['role'] !== $newValues['role']) {
+    activity_log('user.role_change', [
+        'entity_type' => 'user',
+        'entity_id' => (string) $target['id'],
+        'description' => 'User role changed.',
+        'details' => [
+            'username' => $target['username'],
+            'old_role' => $oldValues['role'],
+            'new_role' => $newValues['role'],
+        ],
+    ]);
+}
 
 am_done("Saved changes to \"{$target['username']}\".");

@@ -274,9 +274,10 @@ never edited.
 | `ip_address`, `user_agent` | Where the request came from |
 | `created_at` | When it happened |
 
-The shared `activity_log()` helper records authentication, staff-gate, product/category,
-checkout and access-denial events. Logging failures fall back to PHP's error log and do not
-interrupt the request. Passwords, tokens and similar secret fields are removed from event details.
+The shared `activity_log()` helper records authentication, staff-gate, account create/update/role
+change/delete/password-reset, product/category, checkout and access-denial events. Logging failures
+fall back to PHP's error log and do not interrupt the request. Passwords, tokens and similar secret
+fields are never included in event details.
 The admin page supports date, user, level, action and entity filters, pagination, CSV export,
 and a CSRF-protected retention purge.
 
@@ -289,8 +290,8 @@ ALTER TABLE activity_logs
 ```
 
 Login failures are rate-limited using recent events matching either the attempted username or
-the request IP. User create/edit/delete events are not emitted yet because account management
-currently has no mutation endpoints.
+the request IP. Account audit events identify the target account by its ID; the actor is recorded
+separately by the shared logger.
 
 ## How it works
 
