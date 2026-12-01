@@ -266,6 +266,42 @@ function enforce_idle_timeout(): void
     $_SESSION['last_activity'] = time();
 }
 
+/**
+ * Keep the signed-in user in step with the database (accounts are edited in accounts.php):
+ *   - a deleted account is signed out on its next request
+ *   - a changed role or email takes effect on the next request
+ *   - after a password reset, sessions that were signed in with the old password are signed out
+ */
+function refresh_session_user(): void
+{
+    $user = current_user();
+    if ($user === null || !isset($user['id'])) {
+        return;
+    }
+
+    $db = DatabaseConnection::getConnectionInstance();
+    $db->query(
+        'SELECT id, username, email, role, password, created_at, updated_at FROM users WHERE id = :id',
+        ['id' => (int) $user['id']]
+    );
+    $row = $db->getFetchResults()[0] ?? null;
+
+    // Short fingerprint of the password hash (the hash itself never goes into the session).
+    // A fresh login has no fingerprint yet, so it takes the current one as its baseline.
+    $stamp = $row !== null ? substr(hash('sha256', (string) $row['password']), 0, 16) : '';
+    $known = is_string($user['pw_stamp'] ?? null) ? $user['pw_stamp'] : $stamp;
+
+    if ($row === null || !hash_equals($known, $stamp)) {
+        unset($_SESSION['user'], $_SESSION['staff_until'], $_SESSION['last_activity']);
+        return; // protected pages will redirect to login.php
+    }
+
+    $row['password'] = null;
+    $row['pw_stamp'] = $stamp;
+    $_SESSION['user'] = $row;
+}
+
+refresh_session_user();
 enforce_idle_timeout();
 if (is_kiosk()) {
     persist_session_cookie();

@@ -1,0 +1,186 @@
+/* ==========================================================
+   Account Management (accounts.php)
+   Same retro look as the Product Management panels.
+   ========================================================== */
+
+.am_main {
+    display: grid;
+    gap: 20px;
+    padding: 20px;
+}
+
+.am_note {
+    margin: 0;
+    padding: 10px 14px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    border: var(--retro-border);
+}
+
+.am_note_ok {
+    background-color: #d9f2d0;
+}
+
+.am_note_error {
+    background-color: #ffd0c4;
+    font-weight: 700;
+}
+
+.am_panel {
+    background-color: var(--color-white);
+    border: var(--retro-border-thick);
+    box-shadow: var(--retro-shadow);
+    padding: 18px 20px;
+}
+
+.am_panel h2 {
+    margin: 0 0 14px;
+    font-family: var(--font-heading);
+    font-size: 20px;
+}
+
+.am_panel_edit {
+    border-color: var(--color-orange);
+    box-shadow: 3px 3px 0px var(--color-orange);
+}
+
+.am_subheading {
+    margin: 22px 0 12px;
+    font-family: var(--font-heading);
+    font-size: 16px;
+}
+
+.am_form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    align-items: end;
+}
+
+.am_field label {
+    display: block;
+    margin-bottom: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.am_field input,
+.am_field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 10px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    border: var(--retro-border);
+    background-color: var(--color-chassis);
+}
+
+.am_static {
+    padding: 9px 0;
+    font-family: var(--font-mono);
+    font-size: 14px;
+}
+
+.am_hint {
+    margin: 10px 0 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+.am_buttons {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.am_btn {
+    display: inline-block;
+    padding: 10px 18px;
+    font-family: var(--font-heading);
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-decoration: none;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--color-black);
+    background-color: var(--color-orange);
+    border: var(--retro-border);
+    box-shadow: var(--retro-shadow-sm);
+    cursor: pointer;
+}
+
+.am_btn_plain {
+    background-color: var(--color-white);
+}
+
+.am_btn_danger {
+    background-color: #ffd0c4;
+}
+
+.am_btn_small {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+.am_btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.am_table_wrap {
+    overflow-x: auto;
+}
+
+.am_table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 13px;
+}
+
+.am_table th,
+.am_table td {
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.am_row_active td {
+    background-color: #fff3c4;
+}
+
+.am_row_actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.am_you {
+    margin-left: 6px;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    background-color: var(--color-chassis);
+    border: 1px solid var(--color-black);
+}
+
+.am_role {
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    border: 1px solid var(--color-black);
+}
+
+.am_role_admin {
+    background-color: var(--color-orange);
+}
+
+.am_role_cashier {
+    background-color: var(--color-chassis);
+}
